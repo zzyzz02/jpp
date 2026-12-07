@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Odoo ERP Implementation Timeline - Jungla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  :root {
+    --bg: #f7f5f0; --card: #fffdf9; --ink: #2b2a28; --mute: #8a857c; --line: #e4dfd5;
+    --plum: #8c6a84; --plum-soft: #efe6ec;
+    --sage: #7fa37a; --sage-soft: #e7efe4;
+    --sand: #e3b85c; --sand-soft: #fbf1dc;
+    --rose: #c96f6f; --rose-soft: #f8e9e7;
+  }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0; background: var(--bg); }
+  body { color: var(--ink); font: 13px/1.5 "Space Grotesk", Arial, sans-serif; }
+  .page { position: relative; width: 297mm; height: 210mm; margin: 0 auto; padding: 12mm 14mm 13mm; display: flex; flex-direction: column; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .mono { font-family: "IBM Plex Mono", monospace; }
+
+  .brand { display: flex; align-items: center; gap: 8px; font: 500 10px "IBM Plex Mono", monospace; letter-spacing: 2px; color: var(--mute); }
+  .brand i { width: 9px; height: 9px; display: inline-block; border-radius: 2px; }
+  h1 { margin: 6px 0 0; font-size: 36px; font-weight: 700; letter-spacing: -.5px; }
+
+  .stats { display: flex; gap: 36px; margin: 8px 0 22px; }
+  .stats div { font-size: 17px; font-weight: 500; }
+  .stats small { display: block; font: 500 9px "IBM Plex Mono", monospace; letter-spacing: 1.5px; color: var(--mute); text-transform: uppercase; margin-bottom: 2px; }
+  .stats .today { color: var(--rose); }
+
+  .grid { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+  .col { display: flex; flex-direction: column; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); margin-bottom: 10px; overflow: hidden; }
+  .bar b { display: block; height: 100%; background: var(--plum); }
+  .next .bar { background: repeating-linear-gradient(90deg, var(--line) 0 8px, transparent 8px 12px); }
+
+  .today-line { position: absolute; top: -26px; height: 40px; left: 0; border-left: 1.5px solid var(--rose); z-index: 2; }
+  .today-line span { position: absolute; top: 0; left: -2px; width: 60px; text-align: center; background: var(--rose); color: #fff; border-radius: 4px;
+                     font: 500 8.5px/1.3 "IBM Plex Mono", monospace; letter-spacing: 1px; padding: 2px 0; }
+
+  .card { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 10px; display: flex; flex-direction: column; }
+  .now .card { border-color: var(--plum); box-shadow: 0 4px 14px rgba(140,106,132,.12); }
+  .next .card { border-style: dashed; background: transparent; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { align-self: flex-start; font: 500 8.5px "IBM Plex Mono", monospace; letter-spacing: 1.5px; padding: 3px 7px; border-radius: 4px; }
+  .now .tag { background: var(--plum-soft); color: var(--plum); }
+  .next .tag { border: 1px solid var(--line); color: var(--mute); }
+  .live .tag { background: var(--sage-soft); color: #4f7a4a; border: 0; }
+  h2 { margin: 10px 0 0; font-size: 19px; font-weight: 700; }
+  .date { font: 10px "IBM Plex Mono", monospace; color: var(--mute); margin-bottom: 8px; }
+  h3 { margin: 9px 0 4px; font: 500 9.5px "IBM Plex Mono", monospace; letter-spacing: 1.5px; color: var(--mute); text-transform: uppercase; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { position: relative; padding-left: 15px; margin-bottom: 3px; font-size: 12.5px; }
+  li::before { content: ""; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 2px; background: var(--plum); opacity: .55; }
+  ul.uat li::before { background: transparent; border: 1.2px solid var(--mute); width: 5px; height: 5px; opacity: 1; }
+  ul.done li::before { background: var(--sage); opacity: 1; }
+  ul.wait li::before { background: var(--sand); opacity: 1; }
+  .data li { display: flex; justify-content: space-between; }
+  .data li { margin-bottom: 3px; }
+  .data li em { font-style: normal; color: var(--mute); font-family: "IBM Plex Mono", monospace; font-size: 9.5px; }
+  ul.train li::before { background: var(--sage); opacity: .8; border-radius: 50%; }
+  .uatbox { margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .note { margin-top: 10px; background: var(--sand-soft); border-radius: 6px; padding: 7px 9px; font-size: 11.5px; }
+  .note b { display: block; font: 500 8px "IBM Plex Mono", monospace; letter-spacing: 1.5px; color: #a07a28; }
+
+  .pg { position: absolute; right: 14mm; bottom: 6mm; font: 9px "IBM Plex Mono", monospace; color: var(--mute); }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="brand"><i style="background:#8c6a84"></i><i style="background:#7fa37a"></i><i style="background:#e3b85c"></i><span>PT JUNGLA PULAU PROPERTIES</span></div>
+  <h1>Odoo ERP Implementation Timeline</h1>
+
+  <div class="stats">
+    <div><small>Kick-off</small>Wed, 18 Nov 2026</div>
+    <div><small>Today</small><span class="today">Thu, 26 Nov 2026</span></div>
+    <div><small>Sprint 1 Progress</small>60% · client data 6 / 10</div>
+    <div><small>Target UAT Final</small>27–28 Jan 2027</div>
+    <div><small>Target Go Live</small>1 Feb 2027</div>
+  </div>
+
+  <div class="grid">
+    <!-- today 26 Nov = day 9 of 14 in Sprint 1 -->
+    <div class="today-line" style="left:calc((100% - 24px) / 3 * .6)"><span>TODAY<br>26 Nov</span></div>
+
+    <div class="col now">
+      <div class="bar"><b style="width:60%"></b></div>
+      <div class="card">
+        <div class="tags"><span class="tag">IN PROGRESS</span></div>
+        <h2>Sprint 1 · Discovery &amp; Setup</h2>
+        <div class="date">18 Nov – 1 Dec 2026</div>
+        <h3>Finished · Loaded in Odoo</h3>
+        <ul class="done data">
+          <li>Chart of accounts <em>322 accounts</em></li>
+          <li>Company &amp; property <em>2 companies · 7 villas</em></li>
+          <li>Bank data <em>26 bank accounts</em></li>
+          <li>System users <em>6 users</em></li>
+          <li>Product / inventory <em>58 products</em></li>
+          <li>Vendors <em>16 vendors</em></li>
+        </ul>
+        <h3>Waiting from Client</h3>
+        <ul class="wait">
+          <li>Fixed asset list</li>
+          <li>Opening balances</li>
+          <li>VPS server</li>
+          <li>Domain</li>
+        </ul>
+        <div class="uatbox">
+          <h3>Review / UAT · 30 Nov – 1 Dec</h3>
+          <ul class="uat">
+            <li>Chart of accounts &amp; taxes approved</li>
+            <li>Opening balances &amp; assets match client data</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col next">
+      <div class="bar"></div>
+      <div class="card">
+        <div class="tags"><span class="tag">UP NEXT</span></div>
+        <h2>Sprint 2 · Accounting Training</h2>
+        <div class="date">2 – 8 Dec 2026 · 1 week</div>
+        <h3>Focus · Finance Training</h3>
+        <ul class="train">
+          <li>Journals &amp; bank accounts per property, invoices / bills</li>
+          <li>Payments &amp; reconciliation, multi-currency IDR/EUR</li>
+          <li>Shared cost allocation</li>
+          <li>Fixed assets &amp; monthly depreciation</li>
+        </ul>
+        <div class="note"><b>NEEDED FROM CLIENT</b>Finance team fully present during training</div>
+        <div class="uatbox">
+          <h3>Review / UAT · 7–8 Dec</h3>
+          <ul class="uat">
+            <li>Transactions recorded per property</li>
+            <li>Depreciation running</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col next">
+      <div class="bar"></div>
+      <div class="card">
+        <div class="tags"><span class="tag">UP NEXT</span></div>
+        <h2>Sprint 3 · Purchasing &amp; Inventory</h2>
+        <div class="date">9 – 15 Dec 2026 · 1 week</div>
+        <h3>Focus</h3>
+        <ul>
+          <li>PR, PO, approval, goods receipt</li>
+          <li>3-way match on vendor bills</li>
+          <li>Warehouse per property &amp; restaurant, stock count, minimum stock</li>
+        </ul>
+        <div class="note"><b>NEEDED FROM CLIENT</b>Opening stock data (vendors &amp; products already received)</div>
+        <div class="uatbox">
+          <h3>Review / UAT · 14–15 Dec</h3>
+          <ul class="uat">
+            <li>PR to vendor bill flow works</li>
+            <li>Stock increases on receipt</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pg">1 / 2 · Every sprint closes with a review / UAT with the client</div>
+</div>
+
+<div class="page">
+  <div class="brand"><i style="background:#8c6a84"></i><i style="background:#7fa37a"></i><i style="background:#e3b85c"></i><span>PT JUNGLA PULAU PROPERTIES</span></div>
+  <h1>Odoo ERP Implementation Timeline</h1>
+
+  <div class="stats">
+    <div><small>Kick-off</small>Wed, 18 Nov 2026</div>
+    <div><small>Today</small><span class="today">Thu, 26 Nov 2026</span></div>
+    <div><small>Sprint 1 Progress</small>60% · client data 6 / 10</div>
+    <div><small>Target UAT Final</small>27–28 Jan 2027</div>
+    <div><small>Target Go Live</small>1 Feb 2027</div>
+  </div>
+
+  <div class="grid">
+    <div class="col next">
+      <div class="bar"></div>
+      <div class="card">
+        <div class="tags"><span class="tag">UP NEXT</span></div>
+        <h2>Sprint 4 · PMS</h2>
+        <div class="date">16 Dec 2026 – 5 Jan 2027 · 3 weeks</div>
+        <h3>Focus</h3>
+        <ul>
+          <li>Units &amp; room types, rates</li>
+          <li>Reservations &amp; calendar</li>
+          <li>Front desk check-in/out &amp; folio, housekeeping</li>
+          <li>Night audit posting to accounting</li>
+          <li>Daily operations simulation per property</li>
+        </ul>
+        <h3>Training</h3>
+        <ul class="train">
+          <li>Purchasing &amp; warehouse</li>
+        </ul>
+        <div class="note"><b>NEEDED FROM CLIENT</b>Unit data, rates, current reservations</div>
+        <div class="note"><b>SCHEDULE NOTE</b>Spans Christmas (25 Dec) and New Year (1 Jan). Schedule may shift if the client team is on leave.</div>
+        <div class="uatbox">
+          <h3>Review / UAT · 4–5 Jan</h3>
+          <ul class="uat">
+            <li>Reservation to check-out</li>
+            <li>Revenue posted to journals</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col next">
+      <div class="bar"></div>
+      <div class="card">
+        <div class="tags"><span class="tag">UP NEXT</span></div>
+        <h2>Sprint 5 · Project &amp; Reporting</h2>
+        <div class="date">6 – 19 Jan 2027</div>
+        <h3>Focus</h3>
+        <ul>
+          <li>Construction / renovation projects: tasks, schedule, budget, purchase costs to project</li>
+          <li>Financial reports per property &amp; consolidated</li>
+          <li>Comparison across properties / periods</li>
+        </ul>
+        <h3>Training</h3>
+        <ul class="train">
+          <li>Front desk &amp; housekeeping</li>
+        </ul>
+        <div class="uatbox">
+          <h3>Review / UAT · 18–19 Jan</h3>
+          <ul class="uat">
+            <li>Project actual vs budget</li>
+            <li>Reports match test figures</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col next live">
+      <div class="bar"></div>
+      <div class="card">
+        <div class="tags"><span class="tag">UP NEXT</span><span class="tag">TARGET GO LIVE 1 FEB</span></div>
+        <h2>Sprint 6 · UAT Final &amp; Go Live</h2>
+        <div class="date">20 Jan – 1 Feb 2027</div>
+        <h3>Focus</h3>
+        <ul>
+          <li>End-to-end UAT, fixing findings</li>
+          <li>Cut-over data</li>
+          <li>Go live &amp; on-site support</li>
+        </ul>
+        <h3>Training</h3>
+        <ul class="train">
+          <li>Management &amp; project team</li>
+        </ul>
+        <div class="uatbox">
+          <h3>Target UAT Final · 27–28 Jan</h3>
+          <ul class="uat">
+            <li>Go-live approval from management</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pg">2 / 2 · Every sprint closes with a review / UAT with the client</div>
+</div>
+
+</body>
+</html>

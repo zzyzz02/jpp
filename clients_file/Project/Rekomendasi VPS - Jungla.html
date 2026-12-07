@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perbandingan VPS Odoo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9ece9; --paper:#ffffff; --tint:#f2f5f3; --text:#121614; --muted:#56605a; --line:#d9e0db;
+  --accent:#17603f; --accent-ink:#ffffff; --accent-soft:#dcebe2;
+  --warn:#7d5200; --warn-soft:#f7edd7; --bad:#9c2f28; --bad-soft:#f7e2df;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#0f1211; }
+}
+:root[data-theme="dark"]{ --bg:#0f1211; }
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--text);font:9.5pt/1.45 "Geist",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-variant-numeric:tabular-nums}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{margin:0;letter-spacing:-.025em;line-height:1.12}
+p{margin:0}
+.muted{color:var(--muted)}
+
+/* A4 sheets */
+@page{size:A4;margin:0}
+.page{width:210mm;min-height:297mm;margin:12mm auto;background:var(--paper);padding:13mm 14mm 10mm;position:relative;box-shadow:0 2px 24px rgb(0 0 0 / .12);display:flex;flex-direction:column}
+.page + .page{break-before:page}
+.pfoot{margin-top:auto;padding-top:5mm;display:flex;justify-content:space-between;font-size:7.5pt;color:var(--muted)}
+@media screen and (max-width:820px){.page{width:auto;min-height:0;margin:0 0 12px;padding:24px 16px}}
+@media print{body{background:#fff}.page{margin:0;box-shadow:none;height:297mm;overflow:hidden}}
+
+.kicker{font:500 7.5pt/1 "Geist Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.sec{margin-top:6mm}
+.sec h2{font-size:15pt;font-weight:600}
+.sec .lede{color:var(--muted);margin-top:2mm;max-width:150mm}
+
+/* cover */
+.cover-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm}
+.cover h1{font-size:24pt;font-weight:600;max-width:125mm;margin-top:3mm}
+.cover h1 em{font-style:normal;color:var(--accent)}
+.cover .lede{font-size:10.5pt;color:var(--muted);margin-top:3mm;max-width:130mm}
+.meta{text-align:right;font-size:8pt;color:var(--muted);line-height:1.6;white-space:nowrap}
+.meta b{color:var(--text);font-weight:600}
+
+.reqs{display:grid;grid-template-columns:repeat(4,1fr);margin-top:5mm;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.req{padding:3mm 3mm 3mm 0}
+.req + .req{padding-left:3mm;border-left:1px solid var(--line)}
+.req span{font-size:7.5pt;color:var(--muted);display:block}
+.req b{font:600 14pt/1.2 "Geist";letter-spacing:-.02em;display:block;margin:1mm 0}
+.req p{font-size:7.5pt;color:var(--muted);line-height:1.35}
+
+.picks{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:auto auto;gap:3mm;margin-top:3.5mm}
+.pk{border:1px solid var(--line);border-radius:10px;padding:3.6mm 4mm;display:flex;flex-direction:column;gap:1.5mm}
+.pk.main{grid-row:span 2;background:var(--accent);color:var(--accent-ink);border:0;position:relative;overflow:hidden}
+.pk.main::after{content:"";position:absolute;right:-30mm;bottom:-40mm;width:90mm;height:90mm;border-radius:50%;background:radial-gradient(circle,rgb(255 255 255 / .15),transparent 70%)}
+.pk.main a{color:var(--accent-ink);text-decoration:underline;text-underline-offset:2px}
+.pk .lab{font-size:8pt;font-weight:500;opacity:.85}
+.pk h3{font-size:12.5pt;font-weight:600}
+.pk.main h3{font-size:17pt}
+.pk .pr{font:600 12.5pt "Geist";letter-spacing:-.02em}
+.pk.main .pr{font-size:17pt}
+.pk .pr small{font:400 8pt "Geist";opacity:.8}
+.pk ul{margin:1mm 0 0;padding-left:4mm;display:grid;gap:1mm}
+.pk p{color:var(--muted);font-size:8.5pt}
+.pk.alt{background:var(--tint)}
+.pk .go{margin-top:auto;font-size:8pt;font-weight:500}
+
+/* tables */
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:1.7mm 2.2mm}
+thead th{font-size:7.5pt;font-weight:500;color:var(--muted);background:var(--tint);border-bottom:1px solid var(--line)}
+tbody td{border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+.group td{background:transparent;font:500 7pt/1 "Geist Mono";letter-spacing:.12em;text-transform:uppercase;color:var(--accent);padding-top:3.5mm;border-bottom:1px solid var(--line)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+td.n small{display:block;font:400 7pt "Geist";color:var(--muted)}
+.pn a{font-weight:600;color:var(--text)}
+.pn small{display:block;color:var(--accent);font-size:7pt}
+.price-tbl{font-size:8pt;margin-top:4mm;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.rec td{background:var(--tint)}
+.tag{display:inline-block;font-size:6.8pt;font-weight:500;padding:.3mm 1.8mm;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-left:1mm;vertical-align:1px}
+
+/* price bars */
+.bars{margin-top:3.5mm;display:grid;gap:1.5mm}
+.br{display:grid;grid-template-columns:38mm 1fr 26mm;align-items:center;gap:3mm;font-size:8.5pt}
+.br .t{height:3.6mm;border-radius:99px;background:var(--accent);width:var(--w)}
+.br.intl .t{background:#7ea892}
+.br .v{text-align:right;font:500 8.5pt "Geist"}
+.legend{display:flex;gap:5mm;font-size:7.5pt;color:var(--muted);margin-top:2mm}
+.legend i{display:inline-block;width:3mm;height:3mm;border-radius:99px;background:var(--accent);margin-right:1.2mm;vertical-align:-.3mm}
+.legend i.intl{background:#7ea892}
+
+/* matrix */
+.matrix{font-size:8pt;margin-top:4mm;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.matrix td:first-child{width:28mm}
+.v{display:inline-block;padding:.6mm 2mm;border-radius:99px;font-size:7.3pt;font-weight:500;white-space:nowrap}
+.vg{background:var(--accent-soft);color:var(--accent)}
+.vw{background:var(--warn-soft);color:var(--warn)}
+.vb{background:var(--bad-soft);color:var(--bad)}
+
+.heat{display:grid;grid-template-columns:34mm repeat(5,1fr);gap:1.2mm;margin-top:4mm;font-size:8pt}
+.heat .h{color:var(--muted);font-size:7.5pt;padding:1mm 2mm;align-self:end}
+.heat .p{font-weight:500;padding:2mm;align-self:center}
+.heat .c{border-radius:6px;padding:2mm;text-align:center;font:600 9pt "Geist"}
+.s1{background:#eef1ef;color:var(--muted)}
+.s2{background:#dceae2}
+.s3{background:#bcd7c7}
+.s4{background:#7fb399}
+.s5{background:var(--accent);color:#fff}
+
+/* provider details */
+.prov{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin-top:4mm}
+.pc{border:1px solid var(--line);border-radius:10px;padding:2.6mm 3.6mm;display:flex;flex-direction:column;gap:1mm;break-inside:avoid}
+.pc .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:3mm}
+.pc h3{font-size:11pt;font-weight:600}
+.pc h3 a{color:var(--text)}
+.pc .rt{font-size:7.5pt;color:var(--muted);margin-top:.6mm}
+.pc h4{margin:.6mm 0 .4mm;font-size:7.5pt;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.pc ul{margin:0;padding-left:3.6mm;font-size:7.8pt;color:#323a35;display:grid;gap:.6mm}
+.pc .sc{margin:0;font-size:6.3pt;color:var(--muted)}.pc .sc a{color:var(--muted)}
+.pc .tk{margin-top:auto;padding-top:1.6mm;border-top:1px solid var(--line);font-size:8pt}
+.pc .tk b{font-weight:600}
+
+/* decision */
+.dec{margin-top:2.5mm;border-top:1px solid var(--line)}
+.dr{display:grid;grid-template-columns:42mm 1fr 24mm;gap:4mm;padding:2mm 0;border-bottom:1px solid var(--line);align-items:center}
+.dr .if{font-size:7.5pt;color:var(--muted)}
+.dr .if b{display:block;font-size:10pt;color:var(--text);font-weight:600;letter-spacing:-.015em;margin-top:.5mm}
+.dr .th{font-size:8.5pt}
+.dr .th b{font-weight:600}
+.dr .c{text-align:right;font:600 10pt "Geist";white-space:nowrap}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:4mm}
+.nt{background:var(--tint);border-radius:10px;padding:4mm}
+.nt h3{font-size:10pt;font-weight:600;margin-bottom:1.5mm}
+.nt p{font-size:8pt;color:var(--muted)}
+.src{font-size:7pt;color:var(--muted);margin-top:5mm;line-height:1.55}
+.src a{color:var(--muted);text-decoration:underline}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div class="page cover">
+  <div class="cover-top">
+    <span class="kicker">Rekomendasi Infrastruktur</span>
+    <div class="meta"><b>Jungla Pulau Properties</b><br>Implementasi Odoo<br>16 November 2026</div>
+  </div>
+  <h1>Perbandingan VPS untuk server <em>Odoo</em>.</h1>
+  <p class="lede">Tujuh provider lokal dan internasional, dibandingkan dari harga, reputasi, catatan uptime, dan cara menangani komplain.</p>
+
+  <div class="reqs">
+    <div class="req"><span>CPU</span><b class="mono">4-8 vCPU</b><p>Minimum 4 agar laporan dan proses batch tidak antre.</p></div>
+    <div class="req"><span>RAM</span><b class="mono">16 GB</b><p>Ideal untuk 10-30 user. 8 GB masih jalan, tapi mepet.</p></div>
+    <div class="req"><span>Disk</span><b class="mono">100 GB+</b><p>SSD/NVMe. PostgreSQL sensitif terhadap kecepatan disk.</p></div>
+    <div class="req"><span>Lokasi</span><b class="mono">ID / SG</b><p>Dekat Indonesia supaya aplikasi terasa responsif.</p></div>
+  </div>
+
+  <div class="sec">
+    <h2>Tiga pilihan, sesuai prioritas.</h2>
+    <div class="picks">
+      <div class="pk main">
+        <span class="lab">Rekomendasi utama</span>
+        <h3>Biznet Gio<br>NEO Lite LL 16.8</h3>
+        <div class="pr">Rp459.000 <small>/bulan (promo, normal Rp839.000)</small></div>
+        <ul>
+          <li>8 vCPU, 16 GB RAM, data center sendiri di Indonesia</li>
+          <li>SLA 99,9% dengan kompensasi tertulis yang benar-benar dibayarkan</li>
+          <li>Support lokal, harga Rupiah, faktur pajak Indonesia</li>
+          <li>Disk bawaan 60 GB, tambah 100 GB (Rp165.000). Total ± Rp624.000/bln</li>
+        </ul>
+        <a class="go" href="https://www.biznetgio.com/pricelist#neo-lite">biznetgio.com/pricelist</a>
+      </div>
+      <div class="pk">
+        <span class="lab muted">Paling hemat</span>
+        <h3>Hostinger KVM 4</h3>
+        <div class="pr">Rp213.900 <small>/bulan</small></div>
+        <p>4 vCPU, 16 GB, 200 GB NVMe. Bayar 24 bulan di muka (Rp5,13 jt). Perpanjangan naik ke Rp465.900/bln.</p>
+        <a class="go" href="https://www.hostinger.com/id/hosting-vps#pricing">hostinger.com/id/hosting-vps</a>
+      </div>
+      <div class="pk alt">
+        <span class="lab muted">Paling andal</span>
+        <h3>AWS Lightsail / Google Cloud</h3>
+        <div class="pr">Rp1,5-2,4 jt <small>/bulan</small></div>
+        <p>Infrastruktur kelas dunia dengan region Jakarta. Biaya 3-5 kali lipat, support teknis berbayar terpisah.</p>
+        <span class="go"><a href="https://aws.amazon.com/lightsail/pricing/">aws.amazon.com/lightsail</a> &nbsp; <a href="https://cloud.google.com/products/compute/pricing">cloud.google.com</a></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Rekomendasi akhir.</h2>
+    <div class="dec">
+      <div class="dr"><div class="if">Prioritas<b>Stabil, support lokal</b></div><div class="th"><b>Biznet Gio LL 16.8</b> + disk 100 GB. Naik ke NEO Lite Pro bila data makin besar.</div><div class="c">± Rp624rb</div></div>
+      <div class="dr"><div class="if">Prioritas<b>Biaya terendah</b></div><div class="th"><b>Hostinger KVM 4</b>, kontrak 24 bulan. Siapkan anggaran perpanjangan Rp465.900/bln.</div><div class="c">Rp214rb</div></div>
+      <div class="dr"><div class="if">Prioritas<b>Downtime nyaris nol</b></div><div class="th"><b>AWS Lightsail 16 GB Jakarta</b>, atau Google Cloud bila butuh fleksibilitas lebih.</div><div class="c">Rp1,53jt+</div></div>
+      <div class="dr"><div class="if">Alternatif<b>Sudah terbiasa</b></div><div class="th"><b>Jagoan Hosting</b>, <b>Vultr</b>, atau <b>OVHcloud</b>. Terbukti oke di pengalaman kami, pastikan backup terpisah.</div><div class="c">Rp225rb-1,7jt</div></div>
+    </div>
+  </div>
+
+  <div class="pfoot"><span>Perbandingan VPS untuk Odoo</span><span>1 / 4</span></div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page">
+  <span class="kicker">Perbandingan harga</span>
+  <div class="sec" style="margin-top:3mm">
+    <h2>Paket minimum dan rekomendasi.</h2>
+    <p class="lede">Harga dari halaman resmi per 16 Nov 2026. Nama provider bisa diklik untuk menuju halaman harganya.</p>
+    <table class="price-tbl">
+      <thead><tr><th style="width:24mm">Provider</th><th style="width:29mm">Paket</th><th style="width:40mm">Spesifikasi</th><th style="width:27mm">Harga / bulan</th><th style="width:18mm">Lokasi</th><th>Catatan harga</th></tr></thead>
+      <tbody>
+        <tr class="group"><td colspan="6">Lokal</td></tr>
+        <tr><td class="pn" rowspan="2"><a href="https://www.biznetgio.com/pricelist#neo-lite">Biznet Gio</a></td><td>NEO Lite MM 8.4</td><td>4 vCPU, 8 GB, 60 GB SSD</td><td class="n">Rp269.000<small>normal Rp399.000</small></td><td rowspan="2">Indonesia</td><td rowspan="2">Promo. Tambah disk Rp1.650/GB/bln. Versi NVMe (Pro ML.16.8) Rp1.799.000.</td></tr>
+        <tr class="rec"><td>LL 16.8 <span class="tag">rekomendasi</span></td><td>8 vCPU, 16 GB, 60 GB SSD</td><td class="n">Rp459.000<small>normal Rp839.000</small></td></tr>
+        <tr><td class="pn" rowspan="2"><a href="https://www.hostinger.com/id/hosting-vps#pricing">Hostinger</a></td><td>KVM 2</td><td>2 vCPU, 8 GB, 100 GB NVMe</td><td class="n">Rp151.900<small>perpanjangan Rp232.900</small></td><td rowspan="2">Pilih (ada Asia)</td><td rowspan="2">Promo, bayar 24 bulan di muka. KVM 4 total Rp5.133.600.</td></tr>
+        <tr class="rec"><td>KVM 4 <span class="tag">rekomendasi</span></td><td>4 vCPU, 16 GB, 200 GB NVMe</td><td class="n">Rp213.900<small>perpanjangan Rp465.900</small></td></tr>
+        <tr class="rec"><td class="pn"><a href="https://www.jagoanhosting.com/vps-murah/">Jagoan Hosting</a></td><td>Universe <span class="tag">rekomendasi</span></td><td>6 core, 6 GB, 200 GB SSD, +100 GB backup</td><td class="n">Rp300.000<small>Rp333.000 incl. PPN</small></td><td>Indonesia</td><td>Harga perpanjangan tetap. Versi NVMe/DDR5 (Ultra) Rp650.000.</td></tr>
+        <tr class="group"><td colspan="6">Internasional</td></tr>
+        <tr><td class="pn" rowspan="2"><a href="https://www.vultr.com/pricing/#cloud-compute">Vultr</a><small>tier 2</small></td><td>High Perf. 4c/8GB</td><td>4 vCPU, 8 GB, 180 GB NVMe</td><td class="n">Rp876.000<small>US$48</small></td><td rowspan="2">Singapura</td><td rowspan="2">Tagihan per jam. Backup otomatis +20%.</td></tr>
+        <tr class="rec"><td>8c/16GB <span class="tag">rekomendasi</span></td><td>8 vCPU, 16 GB, 350 GB NVMe</td><td class="n">Rp1.752.000<small>US$96</small></td></tr>
+        <tr class="rec"><td class="pn"><a href="https://www.ovhcloud.com/asia/vps/">OVHcloud</a><small>tier 2</small></td><td>VPS-3 <span class="tag">rekomendasi</span></td><td>6 vCore, 12 GB, 100 GB NVMe</td><td class="n">Rp225.000<small>US$12,32</small></td><td>Singapura</td><td>Harga "mulai dari", belum pajak. Backup harian termasuk.</td></tr>
+        <tr><td class="pn" rowspan="2"><a href="https://aws.amazon.com/lightsail/pricing/">AWS Lightsail</a><small>tier 1</small></td><td>8 GB</td><td>2 vCPU, 8 GB, 160 GB SSD</td><td class="n">Rp803.000<small>US$44</small></td><td rowspan="2">Jakarta</td><td rowspan="2">CPU burstable (baseline 30-40%). Kuota transfer di Jakarta setengah.</td></tr>
+        <tr class="rec"><td>16 GB <span class="tag">rekomendasi</span></td><td>4 vCPU, 16 GB, 320 GB SSD</td><td class="n">Rp1.533.000<small>US$84</small></td></tr>
+        <tr class="rec"><td class="pn"><a href="https://cloud.google.com/products/compute/pricing">Google Cloud</a><small>tier 1</small></td><td>e2-standard-4 <span class="tag">rekomendasi</span></td><td>4 vCPU, 16 GB (disk terpisah)</td><td class="n">Rp2.430.000<small>± US$133</small></td><td>Jakarta</td><td>Disk, bandwidth, backup ditagih terpisah. Kontrak 1 tahun ± US$84.</td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="font-size:7.5pt;margin-top:2.5mm">Harga USD dikonversi pada Rp18.250 dan ikut kurs. Kecuali disebutkan, harga belum termasuk PPN.</p>
+  </div>
+
+  <div class="sec">
+    <h2>Harga paket rekomendasi per bulan.</h2>
+    <div class="bars">
+      <div class="br"><span>Hostinger KVM 4</span><div class="t" style="--w:8.8%"></div><span class="v">Rp213.900</span></div>
+      <div class="br intl"><span>OVHcloud VPS-3</span><div class="t" style="--w:9.3%"></div><span class="v">Rp225.000</span></div>
+      <div class="br"><span>Jagoan Universe</span><div class="t" style="--w:12.3%"></div><span class="v">Rp300.000</span></div>
+      <div class="br"><span>Biznet Gio LL 16.8</span><div class="t" style="--w:18.9%"></div><span class="v">Rp459.000</span></div>
+      <div class="br intl"><span>AWS Lightsail 16 GB</span><div class="t" style="--w:63.1%"></div><span class="v">Rp1.533.000</span></div>
+      <div class="br intl"><span>Vultr 8c/16GB</span><div class="t" style="--w:72.1%"></div><span class="v">Rp1.752.000</span></div>
+      <div class="br intl"><span>Google Cloud e2-std-4</span><div class="t" style="--w:100%"></div><span class="v">Rp2.430.000</span></div>
+    </div>
+    <div class="legend"><span><i></i>Harga Rupiah / murah</span><span><i class="intl"></i>Harga USD, kurs Rp18.250</span></div>
+  </div>
+
+  <div class="pfoot"><span>Perbandingan VPS untuk Odoo</span><span>2 / 4</span></div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page">
+  <span class="kicker">Perbandingan layanan</span>
+  <div class="sec" style="margin-top:3mm">
+    <h2>Reputasi, uptime, dan penanganan komplain.</h2>
+    <table class="matrix">
+      <thead><tr><th>Provider</th><th style="width:30mm">Rating pengguna</th><th style="width:24mm">SLA</th><th>Catatan uptime / insiden</th><th style="width:34mm">Jalur support</th><th style="width:27mm">Penilaian</th></tr></thead>
+      <tbody>
+        <tr><td class="pn"><a href="https://www.biznetgio.com/pricelist#neo-lite">Biznet Gio</a></td><td>Review blog/Reddit umumnya positif</td><td>99,9% + restitusi 30%</td><td>Beberapa menit/bln (2025). Tiket 2024: 1j40m, 59m, 32m per bulan.</td><td>Email, tiket, lokal. Respon cepat.</td><td><span class="v vg">Utama</span></td></tr>
+        <tr><td class="pn"><a href="https://www.hostinger.com/id/hosting-vps#pricing">Hostinger</a></td><td>Trustpilot 4,6 (±74rb)</td><td>99,9%</td><td>Tidak ada data VPS independen terbaru. Ada laporan VPS mati 27 jam (2026).</td><td>Chat 24/7, AI dulu, manusia 2-15 mnt.</td><td><span class="v vg">Hemat</span></td></tr>
+        <tr><td class="pn"><a href="https://www.jagoanhosting.com/vps-murah/">Jagoan Hosting</a></td><td>Google 4,8 (±2.470)</td><td>99% server, 99,9% jaringan</td><td>Monitoring 2024: 98,88%, terendah dari 6 provider. Membaik sejak pertengahan 2024.</td><td>WhatsApp, chat, tiket 24/7. Uji tiket: 110 mnt.</td><td><span class="v vg">Lokal hemat</span></td></tr>
+        <tr><td class="pn"><a href="https://www.vultr.com/pricing/#cloud-compute">Vultr</a></td><td>Trustpilot 1,6-2,0, G2 positif</td><td>100% (kredit)</td><td>Sep 2026: host node putus koneksi, tiket dibalas 16 jam.</td><td>Tiket/email saja. Klaim SLA maks 3 hari.</td><td><span class="v vg">Fleksibel</span></td></tr>
+        <tr><td class="pn"><a href="https://www.ovhcloud.com/asia/vps/">OVHcloud</a></td><td>Trustpilot 3,8 global, 2,2 SG</td><td>99,9%</td><td>Jun 2026: aktivasi VPS Singapura tertahan hari-an. Kebakaran DC 2021.</td><td>Tiket, balasan 4-8 hari. Premium ±€56/bln.</td><td><span class="v vg">Spek termurah</span></td></tr>
+        <tr><td class="pn"><a href="https://aws.amazon.com/lightsail/pricing/">AWS Lightsail</a></td><td>Trustpilot 1,3 (soal billing)</td><td>99,5% per instance</td><td>Insiden besar terakhir (Okt 2025) di AS, bukan Jakarta.</td><td>Billing gratis, teknis berbayar.</td><td><span class="v vg">Andal</span></td></tr>
+        <tr><td class="pn"><a href="https://cloud.google.com/products/compute/pricing">Google Cloud</a></td><td>Standar enterprise</td><td>99,9% per VM</td><td>Insiden 2026 di London, Iowa, Oregon. Jakarta tanpa insiden besar.</td><td>Billing gratis, teknis berbayar.</td><td><span class="v vg">Andal</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec">
+    <h2>Skor perbandingan.</h2>
+    <p class="lede">Skala 1-5, penilaian kami dari data di dokumen ini, bukan angka resmi provider.</p>
+    <div class="heat">
+      <div class="h">Provider</div><div class="h">Harga</div><div class="h">Reputasi</div><div class="h">Stabilitas</div><div class="h">Support</div><div class="h">Latensi ke ID</div>
+      <div class="p">Biznet Gio</div><div class="c s4">4</div><div class="c s3">3</div><div class="c s4">4</div><div class="c s4">4</div><div class="c s5">5</div>
+      <div class="p">Hostinger</div><div class="c s5">5</div><div class="c s4">4</div><div class="c s3">3</div><div class="c s3">3</div><div class="c s4">4</div>
+      <div class="p">Jagoan Hosting</div><div class="c s5">5</div><div class="c s3">3</div><div class="c s2">2</div><div class="c s3">3</div><div class="c s5">5</div>
+      <div class="p">Vultr</div><div class="c s3">3</div><div class="c s2">2</div><div class="c s3">3</div><div class="c s2">2</div><div class="c s4">4</div>
+      <div class="p">OVHcloud</div><div class="c s5">5</div><div class="c s2">2</div><div class="c s3">3</div><div class="c s1">1</div><div class="c s4">4</div>
+      <div class="p">AWS Lightsail</div><div class="c s3">3</div><div class="c s4">4</div><div class="c s5">5</div><div class="c s2">2</div><div class="c s5">5</div>
+      <div class="p">Google Cloud</div><div class="c s1">1</div><div class="c s5">5</div><div class="c s5">5</div><div class="c s3">3</div><div class="c s5">5</div>
+    </div>
+  </div>
+
+  <p class="src"><b>Sumber:</b> halaman harga resmi
+    <a href="https://www.hostinger.com/id/hosting-vps">Hostinger</a>,
+    <a href="https://www.jagoanhosting.com/vps-murah/">Jagoan Hosting</a>,
+    <a href="https://www.biznetgio.com/pricelist">Biznet Gio</a>,
+    <a href="https://www.vultr.com/pricing/">Vultr</a>,
+    <a href="https://www.ovhcloud.com/asia/vps/">OVHcloud</a>,
+    <a href="https://aws.amazon.com/lightsail/pricing/">AWS Lightsail</a>,
+    <a href="https://gcloud-compute.com/asia-southeast2/e2-standard-4.html">harga GCP Jakarta</a>;
+    Trustpilot (<a href="https://www.trustpilot.com/review/hostinger.com">Hostinger</a>, <a href="https://www.trustpilot.com/review/ovhcloud.com">OVHcloud</a>, <a href="https://www.trustpilot.com/review/vultr.com">Vultr</a>);
+    <a href="https://penasihathosting.com/review-jagoan-hosting">Penasihat Hosting</a> (monitoring uptime 2024);
+    <a href="https://fazar.net/benchmark-dan-review-vps-biznet-gio-neo-lite-xs/">fazar.net</a> (review Biznet Gio 2025);
+    Reddit r/indotech, r/Vultr, r/OVHcloud (2026);
+    <a href="https://status.cloud.google.com/products/L3ggmi3Jy4xJmgodFA9K/history">Google Cloud Service Health</a>.
+    Data dikumpulkan 16 November 2026. Harga promo dan ulasan bisa berubah, konfirmasi harga final sebelum membeli.</p>
+
+  <div class="pfoot"><span>Perbandingan VPS untuk Odoo</span><span>3 / 4</span></div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page">
+  <span class="kicker">Kelebihan dan kekurangan</span>
+  <div class="prov" style="margin-top:3mm">
+      <div class="pc">
+        <div class="hd"><div><h3><a href="https://www.biznetgio.com/pricelist#neo-lite">Biznet Gio</a></h3><p class="rt">Lokal, data center sendiri</p></div><span class="v vg">Utama</span></div>
+        <h4>Kelebihan</h4><ul><li>Latensi rendah, jaringan stabil, IP lokal</li><li>Maintenance diumumkan beberapa hari sebelumnya</li><li>Kompensasi SLA tertulis dan dibayarkan</li></ul>
+        <h4>Kekurangan</h4><ul><li>NEO Lite non-Pro: IOPS disk rendah, bisa tersendat saat beban melonjak</li><li>Disk bawaan hanya 60 GB</li></ul>
+        <p class="tk"><b>Saran:</b> tambah disk 100 GB, naik ke NEO Lite Pro bila data besar.</p>
+      <p class="sc">Sumber: <a href="https://fazar.net/benchmark-dan-review-vps-biznet-gio-neo-lite-xs/">fazar.net</a>, <a href="https://tasikhost.com/opini/review-jujur-vps-biznet-gio-server-cepat-stabil-dan-handal-di-indonesia">tasikhost</a>, <a href="https://www.reddit.com/r/indotech/comments/1simf40/saran_vps_murah_inasgmy_dan_ask_for_biznet_gio/">r/indotech</a></p>
+      </div>
+      <div class="pc">
+        <div class="hd"><div><h3><a href="https://www.hostinger.com/id/hosting-vps#pricing">Hostinger</a></h3><p class="rt">Global, populer</p></div><span class="v vg">Hemat</span></div>
+        <h4>Kelebihan</h4><ul><li>Spesifikasi terbaik per rupiah, NVMe</li><li>Backup mingguan gratis, panel mudah</li><li>Chat 24/7, balas 99% ulasan negatif</li></ul>
+        <h4>Kekurangan</h4><ul><li>Harga perpanjangan naik 2 kali lipat</li><li>Laporan CPU throttling dan suspend tanpa peringatan</li></ul>
+        <p class="tk"><b>Saran:</b> kunci 24 bulan, simpan backup di luar Hostinger.</p>
+      <p class="sc">Sumber: <a href="https://www.trustpilot.com/review/hostinger.com">Trustpilot</a>, <a href="https://hostadvice.com/hosting-company/hostinger-reviews/hostinger-vps-hosting-review/">HostAdvice</a>, <a href="https://hostdealspro.com/hostinger-customer-support-review/">HostDealsPro</a></p>
+      </div>
+      <div class="pc">
+        <div class="hd"><div><h3><a href="https://aws.amazon.com/lightsail/pricing/">AWS Lightsail</a></h3><p class="rt">Tier 1, region Jakarta</p></div><span class="v vg">Andal</span></div>
+        <h4>Kelebihan</h4><ul><li>Infrastruktur AWS, harga bundel tetap</li><li>Bisa naik ke layanan AWS lain (RDS, EC2)</li></ul>
+        <h4>Kekurangan</h4><ul><li>CPU burstable, baseline hanya 40% di paket 16 GB</li><li>Support teknis berbayar, snapshot berbayar</li></ul>
+        <p class="tk"><b>Saran:</b> untuk beban berat pilih paket Compute Optimized.</p>
+      <p class="sc">Sumber: <a href="https://aws.amazon.com/lightsail/pricing/">AWS</a>, <a href="https://www.cloudzero.com/blog/amazon-lightsail-pricing/">CloudZero</a>, <a href="https://vpsproviders.net/provider/aws-lightsail/">vpsproviders.net</a></p>
+      </div>
+      <div class="pc">
+        <div class="hd"><div><h3><a href="https://cloud.google.com/products/compute/pricing">Google Cloud</a></h3><p class="rt">Tier 1, region Jakarta</p></div><span class="v vg">Andal</span></div>
+        <h4>Kelebihan</h4><ul><li>Jaringan dan infrastruktur kelas atas</li><li>Status insiden transparan, real-time</li></ul>
+        <h4>Kekurangan</h4><ul><li>Paling mahal, biaya disk/bandwidth terpisah</li><li>Butuh orang yang paham GCP</li></ul>
+        <p class="tk"><b>Saran:</b> masuk akal bila sudah memakai ekosistem Google.</p>
+      <p class="sc">Sumber: <a href="https://status.cloud.google.com/products/L3ggmi3Jy4xJmgodFA9K/history">GCP Status</a>, <a href="https://gcloud-compute.com/asia-southeast2/e2-standard-4.html">gcloud-compute</a>, <a href="https://incidenthub.cloud/status/google-cloud-platform/google-compute-engine-asia-southeast2">IncidentHub</a></p>
+      </div>
+    
+    <div class="pc">
+      <div class="hd"><div><h3><a href="https://www.jagoanhosting.com/vps-murah/">Jagoan Hosting</a></h3><p class="rt">Lokal</p></div><span class="v vg">Lokal hemat</span></div>
+      <h4>Kelebihan</h4><ul><li>Harga perpanjangan tetap, backup storage 100 GB</li><li>CS ramah, ulasan Google sangat positif</li></ul>
+      <h4>Kekurangan</h4><ul><li>RAM 6 GB pas-pasan untuk Odoo</li><li>SLA server hanya 99% (toleransi down ±7 jam/bln)</li><li>Uptime 2024 di bawah rata-rata (data shared hosting)</li></ul>
+      <p class="tk"><b>Saran:</b> pilihan lokal hemat dengan harga perpanjangan tetap. Cek RAM cukup untuk jumlah user.</p>
+      <p class="sc">Sumber: <a href="https://penasihathosting.com/review-jagoan-hosting">Penasihat Hosting</a>, <a href="https://midteknologi.com/blog/review-cloud-vps-jagoan-hosting/">midteknologi</a>, <a href="https://www.diskusiwebhosting.com/threads/pengalaman-beli-sewa-vps-di-jagoanhosting-jagoanhosting-com.37286/">DiskusiWebHosting</a></p>
+    </div>
+    <div class="pc">
+      <div class="hd"><div><h3><a href="https://www.vultr.com/pricing/#cloud-compute">Vultr</a></h3><p class="rt">Tier 2, Singapura</p></div><span class="v vg">Fleksibel</span></div>
+      <h4>Kelebihan</h4><ul><li>Performa NVMe bagus, tagihan per jam</li><li>Banyak pilihan lokasi global</li></ul>
+      <h4>Kekurangan</h4><ul><li>Tidak ada server di Indonesia</li><li>Banyak laporan akun di-suspend, refund lambat</li><li>Hanya tiket, tanpa garansi uang kembali</li></ul>
+      <p class="tk"><b>Saran:</b> cocok bila tim teknis mengelola server sendiri. Latensi ke Singapura masih nyaman untuk Odoo.</p>
+      <p class="sc">Sumber: <a href="https://www.trustpilot.com/review/vultr.com">Trustpilot</a>, <a href="https://www.reddit.com/r/Vultr/comments/1w9b4jt/has_anyone_else_been_experiencing_terrible/">r/Vultr</a>, <a href="https://www.reddit.com/r/Vultr/comments/1ug3pn0/vultr_suspended_my_account_after_i_added_funds/">r/Vultr (suspend)</a></p>
+    </div>
+    <div class="pc">
+      <div class="hd"><div><h3><a href="https://www.ovhcloud.com/asia/vps/">OVHcloud</a></h3><p class="rt">Tier 2, Singapura</p></div><span class="v vg">Spek termurah</span></div>
+      <h4>Kelebihan</h4><ul><li>Harga per spesifikasi paling murah</li><li>Backup harian dan anti-DDoS sudah termasuk</li></ul>
+      <h4>Kekurangan</h4><ul><li>Support sulit dijangkau, balasan 4-8 hari</li><li>Ada laporan aktivasi VPS Singapura tertunda (Jun 2026)</li><li>Tagihan kaku, perpanjangan otomatis tetap ditagih</li></ul>
+      <p class="tk"><b>Saran:</b> rasio harga per spesifikasi terbaik. Aktifkan lebih awal sebelum go-live.</p>
+      <p class="sc">Sumber: <a href="https://www.trustpilot.com/review/ovhcloud.com/location/singapore">Trustpilot SG</a>, <a href="https://www.reddit.com/r/OVHcloud/comments/1ubjq8r/cant_file_a_ticket_nor_chat_with_a_live_agent/">r/OVHcloud</a>, <a href="https://www.reddit.com/r/ovh/comments/1uc21ht/sg_datacenter_2027_vps/">r/ovh</a></p>
+    </div>
+    <div class="pc" style="background:var(--tint);border-color:transparent">
+      <h3>Berlaku untuk semua provider</h3>
+      <ul style="margin-top:2mm;gap:1.5mm"><li><b>Unmanaged.</b> Provider hanya menjamin server menyala. Instalasi, update, dan keamanan Odoo dikelola tim implementasi.</li><li><b>Backup terpisah.</b> Simpan backup harian database di luar provider (object storage atau Google Drive).</li><li><b>Kurs.</b> Harga USD ikut kurs rupiah. Provider lokal memberi kepastian biaya dan faktur pajak lokal.</li></ul>
+    </div>
+  </div>
+
+
+
+
+
+  <div class="pfoot"><span>Perbandingan VPS untuk Odoo</span><span>4 / 4</span></div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commission Flow v2</title>
+<style>
+:root{
+  --bg:#f6f6f3;--card:#fff;--ink:#1d1d1b;--muted:#6b6b66;--line:#cfcfc8;--code:#efefea;
+  --user:#15803d;--user-bg:#e5f5ea;--auto:#6d28d9;--auto-bg:#efe8ff;
+  --cfg:#1d4ed8;--cfg-bg:#e6edff;--money:#b45309;--money-bg:#fdf1dc;
+  --bad:#b91c1c;--bad-bg:#fde6e6;--dec-bg:#fff8d6;--dec:#8a6d00;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#131312;--card:#1d1d1b;--ink:#ecece8;--muted:#a3a39c;--line:#45453f;--code:#2a2a27;
+    --user:#5fd28a;--user-bg:#173322;--auto:#b79bff;--auto-bg:#2a2142;
+    --cfg:#7aa2ff;--cfg-bg:#1a2540;--money:#f0b45a;--money-bg:#3a2a12;
+    --bad:#ff8a8a;--bad-bg:#3d1a1a;--dec-bg:#332c0d;--dec:#f1d266;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#131312;--card:#1d1d1b;--ink:#ecece8;--muted:#a3a39c;--line:#45453f;--code:#2a2a27;
+  --user:#5fd28a;--user-bg:#173322;--auto:#b79bff;--auto-bg:#2a2142;
+  --cfg:#7aa2ff;--cfg-bg:#1a2540;--money:#f0b45a;--money-bg:#3a2a12;
+  --bad:#ff8a8a;--bad-bg:#3d1a1a;--dec-bg:#332c0d;--dec:#f1d266;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{max-width:1280px;margin:0 auto;padding:20px 16px 4px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 10px;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;border:2px solid}
+.layout{max-width:1280px;margin:0 auto;padding:12px 16px 60px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+@media (max-width:980px){.layout{grid-template-columns:1fr}}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;overflow-x:auto}
+svg{display:block;width:100%;min-width:720px;height:auto}
+svg text{fill:var(--ink);font:13px system-ui,sans-serif}
+svg .t{font-weight:650;font-size:13.5px}
+svg .s{fill:var(--muted);font-size:11.5px}
+svg .lane{fill:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+svg .edge{stroke:var(--muted);stroke-width:1.6;fill:none}
+svg .edge.dash{stroke-dasharray:5 4}
+svg .edge.bad{stroke:var(--bad)}
+svg .elbl{fill:var(--muted);font-size:11.5px;font-weight:600}
+.node{cursor:pointer}
+.node rect,.node polygon{stroke-width:2;transition:filter .12s}
+.node:hover rect,.node:hover polygon,.node:focus rect,.node:focus polygon{filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.node.active rect,.node.active polygon{stroke-width:3.5}
+.node:focus{outline:none}
+.k-user rect{fill:var(--user-bg);stroke:var(--user)}
+.k-auto rect{fill:var(--auto-bg);stroke:var(--auto)}
+.k-cfg rect{fill:var(--cfg-bg);stroke:var(--cfg)}
+.k-money rect{fill:var(--money-bg);stroke:var(--money)}
+.k-bad rect{fill:var(--bad-bg);stroke:var(--bad)}
+.k-dec polygon{fill:var(--dec-bg);stroke:var(--dec)}
+.badge{fill:var(--bad)}
+.badge-t{fill:#fff;font-size:11px;font-weight:700}
+
+aside{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;max-height:calc(100vh - 24px);overflow:auto}
+aside h2{font-size:18px;margin:0 0 2px}
+aside .kind{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:8px}
+aside h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+aside p{margin:4px 0}
+.where{background:var(--code);border-radius:8px;padding:8px 10px;font-size:13.5px}
+.where b{font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.f{font-weight:650;white-space:nowrap}
+td.ex{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+ul{margin:4px 0;padding-left:18px}
+li{margin:3px 0}
+.warn{background:var(--bad-bg);color:var(--bad);border-radius:8px;padding:8px 10px;font-size:13px}
+.warn ul{margin:0}
+.ref{font-size:12px;color:var(--muted);margin-top:12px}
+code{font:12px ui-monospace,Menlo,monospace;background:var(--code);padding:1px 4px;border-radius:4px}
+.hint{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<body>
+<header>
+  <h1>Alur Commission (mekanisme baru): <code>1r_commission</code></h1>
+  <p class="sub">Arahkan kursor ke kotak atau klik untuk melihat siapa yang mengisi, di menu mana, field apa, dan apa yang terjadi otomatis. Kotak dengan tanda <b style="color:var(--bad)">!</b> punya catatan yang masih terbuka. Kondisi DB lokal per 28/10/2026.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--cfg-bg);border-color:var(--cfg)"></i>Setup sekali (Admin)</span>
+    <span><i class="sw" style="background:var(--user-bg);border-color:var(--user)"></i>User mengisi / klik</span>
+    <span><i class="sw" style="background:var(--auto-bg);border-color:var(--auto)"></i>Otomatis oleh sistem</span>
+    <span><i class="sw" style="background:var(--money-bg);border-color:var(--money)"></i>Dokumen akuntansi</span>
+    <span><i class="sw" style="background:var(--dec-bg);border-color:var(--dec)"></i>Keputusan sistem</span>
+    <span><i class="sw" style="background:var(--bad-bg);border-color:var(--bad)"></i>Batal</span>
+  </div>
+</header>
+
+<div class="layout">
+<div class="chart">
+<svg id="flow" viewBox="0 0 920 1790" role="img" aria-label="Flowchart alur commission baru">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker>
+    <marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--bad)"/></marker>
+  </defs>
+
+  <text x="20" y="22" class="lane">0 · Setup sekali</text>
+  <text x="20" y="160" class="lane">1 · Penjualan</text>
+  <text x="20" y="580" class="lane">2 · Komisi terbit</text>
+  <text x="20" y="960" class="lane">3 · Project selesai &amp; review</text>
+  <text x="20" y="1440" class="lane">4 · Payout</text>
+  <line x1="20" y1="140" x2="900" y2="140" stroke="var(--line)"/>
+  <line x1="20" y1="560" x2="900" y2="560" stroke="var(--line)"/>
+  <line x1="20" y1="940" x2="900" y2="940" stroke="var(--line)"/>
+  <line x1="20" y1="1420" x2="900" y2="1420" stroke="var(--line)"/>
+
+  <!-- penjualan -->
+  <path d="M460 236 V272" class="edge" marker-end="url(#ar)"/>
+  <path d="M460 336 V372" class="edge" marker-end="url(#ar)"/>
+  <text x="470" y="360" class="elbl">Create Invoice</text>
+  <path d="M460 436 V472" class="edge" marker-end="url(#ar)"/>
+  <path d="M460 536 V596" class="edge" marker-end="url(#ar)"/>
+  <text x="470" y="575" class="elbl">lunas</text>
+  <path d="M460 660 V690" class="edge" marker-end="url(#ar)"/>
+
+  <!-- split per tipe -->
+  <path d="M370 750 H200 V838" class="edge" marker-end="url(#ar)"/>
+  <text x="215" y="740" class="elbl">BD / Executor (per project)</text>
+  <path d="M550 750 H760 V838" class="edge" marker-end="url(#ar)"/>
+  <text x="575" y="740" class="elbl">Partner / Manager / Referral</text>
+
+  <!-- review lane -->
+  <path d="M200 902 V980" class="edge" marker-end="url(#ar)"/>
+  <path d="M200 1044 V1080" class="edge" marker-end="url(#ar)"/>
+  <text x="210" y="1068" class="elbl">stage release</text>
+  <path d="M200 1144 V1180" class="edge" marker-end="url(#ar)"/>
+  <path d="M330 1212 H380" class="edge bad" marker-end="url(#arb)"/>
+  <text x="334" y="1204" class="elbl" style="fill:var(--bad)">Reject</text>
+  <path d="M500 1144 V1180" class="edge bad" marker-end="url(#arb)"/>
+  <path d="M200 1244 V1342 H310" class="edge" marker-end="url(#ar)"/>
+  <text x="210" y="1290" class="elbl">Approve + payment date</text>
+  <path d="M760 902 V1342 H610" class="edge" marker-end="url(#ar)"/>
+  <text x="770" y="1130" class="elbl">langsung Ready</text>
+
+  <!-- payout -->
+  <path d="M460 1374 V1460" class="edge" marker-end="url(#ar)"/>
+  <text x="470" y="1410" class="elbl">otomatis</text>
+  <path d="M310 1492 H200 V1580" class="edge" marker-end="url(#ar)"/>
+  <text x="215" y="1484" class="elbl">Employee</text>
+  <path d="M610 1492 H760 V1580" class="edge" marker-end="url(#ar)"/>
+  <text x="640" y="1484" class="elbl">Partner</text>
+  <path d="M200 1644 V1732 H310" class="edge" marker-end="url(#ar)"/>
+  <path d="M690 1644 V1732 H610" class="edge" marker-end="url(#ar)"/>
+  <path d="M820 1644 V1700" class="edge bad dash" marker-end="url(#arb)"/>
+  <text x="826" y="1676" class="elbl" style="fill:var(--bad)">cancel</text>
+
+  <g id="nodes"></g>
+</svg>
+</div>
+
+<aside id="panel" aria-live="polite">
+  <p class="hint">Arahkan kursor atau klik salah satu kotak di flowchart.</p>
+  <p class="hint">Mulai dari <b>0 · Setup</b>, lalu ikuti panah ke bawah. Kolom kiri = komisi orang kita (BD, Executor), kolom kanan = partner dan referral.</p>
+</aside>
+</div>
+
+<script>
+const N = [
+  {id:'settings', k:'cfg', x:30, y:34, w:195, h:64, t:'Settings → Commissions', s:'rate % + payout product',
+   who:'Admin (system)', where:'Commissions → Configuration → <b>Settings</b>',
+   input:[
+     ['Salesperson','1 %','Rate BD, dihitung per project dari untaxed invoice'],
+     ['Executor (project manager)','1 %','Rate per baris invoice yang dikerjakan'],
+     ['Referral (employee)','1 %','Kalau perujuknya karyawan kita dan tidak ada agreement'],
+     ['Total commission ceiling','20 %','Hanya warning merah, tidak memblokir'],
+     ['Partner payout product','Partner Commission','<b>Baru.</b> Per company. Account expense dan vendor tax diatur di produk ini; dipakai di setiap baris vendor bill payout partner'],
+   ],
+   auto:['Rate dibaca saat komisi terbit; mengubah rate tidak mengubah komisi lama.'],
+   warn:['Kalau payout product kosong, payout partner tetap dibuat tapi berhenti di Draft dengan catatan "Not billed yet". Bill dibuat otomatis begitu produk diset.'],
+   ref:'res_company.py · res_config_settings_views.xml'},
+  {id:'partnership', k:'cfg', x:255, y:34, w:195, h:64, t:'Partnership', s:'agreement partner',
+   who:'Administrator komisi', where:'Commissions → <b>Partnerships</b>',
+   input:[
+     ['Partner / PIC','PT Ixa / Laia','PIC = kontak yang dipilih sebagai Referral Source'],
+     ['Partner Manager','Isabel Berruezo','Karyawan yang mengurus partner'],
+     ['Partner % / Valid For','10 % / 2 tahun',''],
+     ['Manager % / Valid For','2 % / 1 tahun',''],
+   ],
+   auto:['Tidak boleh ada agreement yang tumpang tindih untuk partner yang sama.','Hanya bisa diedit saat Draft; setelah Active terkunci.','Cron harian mengubah yang lewat End Date jadi Expired.'],
+   warn:[],
+   ref:'commission_partnership.py'},
+  {id:'stage', k:'cfg', x:480, y:34, w:195, h:64, t:'Project Stage', s:'centang Release Commissions',
+   who:'Admin project', where:'Project → Configuration → <b>Project Stages</b>',
+   input:[['Release Commissions','✓ di stage Done','<b>Baru.</b> Project yang masuk stage ini melepas komisi BD/Executor-nya ke To Review']],
+   auto:['Mencentang/mematikan langsung mengecek ulang semua komisi di project stage itu.'],
+   warn:['<b>Belum ada stage yang dicentang</b>: semua BD/Executor yang punya project akan tertahan di Waiting.','578 project tanpa stage dan 1.403 masih di To Do.'],
+   ref:'project_project.py · project_project_views.xml'},
+  {id:'reasons', k:'cfg', x:705, y:34, w:195, h:64, t:'Reject Reasons', s:'daftar alasan reject',
+   who:'Administrator komisi', where:'Commissions → Configuration → <b>Reject Reasons</b>',
+   input:[['Reason','Delivered Late','Bisa ditambah, diurutkan, diarsipkan. Awal: Delivered Late, Quality Below Standard, Client Complaint']],
+   auto:['Muncul sebagai badge di wizard Reject; bisa pilih lebih dari satu.'],
+   warn:[],
+   ref:'commission_reject_reason.py'},
+
+  {id:'crm', k:'user', x:310, y:172, w:300, h:64, t:'CRM / Sales Order', s:'Referral Source + Executor',
+   who:'Sales', where:'CRM → opportunity, lalu Sales → Orders',
+   input:[
+     ['Referral Source','Laia','Hanya karyawan in-contract atau PIC partner dengan agreement aktif. Opsional'],
+     ['Executor (per baris SO)','Budi 70 % + Sari 30 %','Total harus 100 %'],
+   ],
+   auto:['Referral terisi dari channel "How Did They Discover Us" kalau ada.','Executor kosong + baris membuat project = diisi project manager.'],
+   warn:['Referral dan Executor tidak wajib; kalau kosong tidak ada komisi dan tidak ada peringatan.'],
+   ref:'crm_lead.py · sale_order.py · sale_order_line.py'},
+  {id:'inv', k:'user', x:310, y:272, w:300, h:64, t:'Invoice', s:'sumber satu-satunya',
+   who:'Accounting', where:'Sales Order → <b>Create Invoice</b>',
+   input:[
+     ['Salesperson','Andi','Penerima komisi BD'],
+     ['Referral Source','Laia','Tab Other Info. Disalin dari SO'],
+     ['(baris) Executor','dari SO','Bisa diubah selama draft'],
+   ],
+   auto:['Komisi hanya dihitung dari data invoice, bukan dari SO atau customer.','Tab Commissions menampilkan preview (readonly).'],
+   warn:[],
+   ref:'account_move.py'},
+  {id:'post', k:'user', x:310, y:372, w:300, h:64, t:'Confirm (posted)', s:'belum ada komisi',
+   who:'Accounting', where:'Invoice → <b>Confirm</b>',
+   input:[],
+   auto:['Setelah posted, Executor hanya bisa diubah oleh <b>Issuer</b>. Kalau komisi sudah terbit, komisi executor lama dibatalkan dan dibuat ulang (approval hilang, kembali review).','Ditolak kalau komisi executor sudah settled/paid.'],
+   warn:['<b>Salesperson dan Referral Source tidak terkunci</b>: bisa diganti siapa saja yang bisa edit invoice, komisi lama tetap untuk orang lama.'],
+   ref:'account_move_line.py:37'},
+  {id:'pay', k:'user', x:310, y:472, w:300, h:64, t:'Register Payment', s:'invoice lunas',
+   who:'Accounting', where:'Invoice → <b>Register Payment</b>',
+   input:[['Amount','full','Harus lunas penuh']],
+   auto:['paid / in_payment dianggap lunas.','Unreconcile: komisi yang belum dibayar kembali ke Waiting; approval tetap disimpan.'],
+   warn:[],
+   ref:'account_move.py _compute_payment_state'},
+
+  {id:'issue', k:'auto', x:310, y:596, w:300, h:64, t:'Komisi terbit', s:'cron 10 menit / Issue Commissions',
+   who:'Sistem / Issuer', where:'Cron <i>Commissions: issue what has become due</i>; tombol <b>Issue Commissions</b> di invoice',
+   input:[],
+   auto:['Cron: BD + Executor, untuk invoice lunas setelah <code>auto_issue_since</code> (14/10/2026).','Tombol (Issuer): semua tipe, termasuk Partner, Partner Manager, Referral, dan invoice lama.','Executor diisi belakangan setelah BD terbit: komisi executor langsung dibuat.','Nilai dikonversi ke mata uang company dengan kurs tanggal lunas.'],
+   warn:['Partner/Referral masih harus klik manual; kalau lupa, tidak ada pengingat.','Cron limit 500 diterapkan sebelum filter tanggal lunas, invoice bisa terlewat.','Belum ada penanda "lunas tapi executor kosong" (671 dari 1.000 invoice lunas).'],
+   ref:'account_move.py _cron_issue_due_commissions · _generate_commissions'},
+  {id:'dec1', k:'dec', x:370, y:690, w:180, h:120, diamond:true, t:'Tipe komisi?', s:'BD/Executor vs partner',
+   who:'Sistem', where:'Otomatis',
+   input:[],
+   auto:['<b>BD</b>: dipecah per project (untaxed dibagi pro rata baris pekerjaan). 1 invoice 3 project = 3 komisi BD.','<b>Executor</b>: per orang per baris, ikut project barisnya.','<b>Partner, Partner Manager, Referral</b>: per invoice.'],
+   warn:['Komisi BD lama (sebelum aturan per project) tidak dipecah ulang.'],
+   ref:'account_move.py _commission_bd_shares'},
+  {id:'waiting', k:'auto', x:70, y:838, w:260, h:64, t:'Waiting', s:'menunggu project',
+   who:'Sistem', where:'Commissions → All Commissions → filter Waiting',
+   input:[],
+   auto:['Lunas tapi project belum di stage Release: tetap Waiting.','Komisi tanpa project langsung ke To Review.'],
+   warn:['Reject sebelum To Review (mis. banyak komplain saat project jalan) belum bisa; masih menunggu keputusan desain.'],
+   ref:'commission_record.py _check_readiness'},
+  {id:'partnerside', k:'auto', x:630, y:838, w:260, h:64, t:'Partner side', s:'tanpa review',
+   who:'Sistem', where:'—',
+   input:[],
+   auto:['Partner, Partner Manager, Referral langsung Ready begitu komisi terbit dari invoice lunas.'],
+   warn:['Referral karyawan juga tidak di-review (ikut kelompok partner side).'],
+   ref:'commission_record.py PARTNER_SIDE'},
+
+  {id:'stagemove', k:'user', x:70, y:980, w:260, h:64, t:'Project pindah stage', s:'ke stage Release',
+   who:'Project manager', where:'Project → kanban project → geser ke stage (mis. Done)',
+   input:[['Stage','Done','Stage yang dicentang Release Commissions']],
+   auto:['Semua komisi BD/Executor Waiting/To Review di project itu dicek ulang saat itu juga.','Dipindah kembali ke stage biasa: To Review turun lagi ke Waiting (yang sudah di-approve tidak).'],
+   warn:[],
+   ref:'project_project.py write / _commission_recheck'},
+  {id:'review', k:'auto', x:70, y:1080, w:260, h:64, t:'To Review', s:'antrean Reviewer',
+   who:'Sistem', where:'Commissions → <b>BD &amp; Executor: To QC</b> (group per project)',
+   input:[],
+   auto:['Hanya terlihat oleh grup <b>Reviewer</b>.'],
+   warn:['138–141 komisi yang sudah To Review dari migrasi tidak otomatis turun ke Waiting; baru dicek ulang saat stage project berubah.'],
+   ref:'commission_record_views.xml action_commission_record_to_qc'},
+  {id:'qc', k:'user', x:70, y:1180, w:260, h:64, t:'Approve / Reject', s:'wizard, bisa massal',
+   who:'Reviewer', where:'To QC → pilih komisi → <b>Approve</b> atau <b>Reject</b> (header list/form)',
+   input:[
+     ['Payment Date (Approve)','25/11/2026','Wajib. Tanggal komisi boleh dibayar; masih bisa diubah di komisi selama belum masuk payout'],
+     ['Reasons (Reject)','Delivered Late, Client Complaint','Badge, bisa lebih dari satu, wajib minimal satu'],
+     ['Note','opsional',''],
+   ],
+   auto:['Approve: <code>qc_state = approved</code>, status Ready, payout langsung dibuat.','Reject: status Cancelled + <code>quality_cancelled</code>; tidak akan diterbitkan ulang.'],
+   warn:[],
+   ref:'wizard/commission_review_wizard.py · commission_record.py _qc_approve/_qc_reject'},
+  {id:'side', k:'user', x:380, y:1080, w:240, h:64, t:'Credit note / Cancel inv.', s:'jalur samping',
+   who:'Accounting', where:'Invoice → Credit Note / Cancel / Reset to Draft',
+   input:[],
+   auto:['Komisi yang belum settled/paid dibatalkan.','Yang sudah settled/paid tidak disentuh, hanya catatan di chatter.'],
+   warn:['Credit note sekecil apa pun membatalkan <b>semua</b> komisi invoice itu.'],
+   ref:'account_move.py _cancel_commissions'},
+  {id:'cancelled', k:'bad', x:380, y:1180, w:240, h:64, t:'Cancelled', s:'reject / invoice batal',
+   who:'Sistem / Issuer', where:'Status Cancelled di komisi',
+   input:[],
+   auto:['Reject: permanen, alasan tercatat.','<b>Reset to Draft</b> (Issuer) menghapus keputusan QC dan alasan, review mulai lagi.'],
+   warn:[],
+   ref:'commission_record.py action_reset_draft'},
+  {id:'ready', k:'auto', x:310, y:1310, w:300, h:64, t:'Ready', s:'eligible dibayar',
+   who:'Sistem', where:'Commissions → <b>Ready to Release</b>',
+   input:[],
+   auto:['Begitu Ready, komisi otomatis dimasukkan ke payout (langkah 4).'],
+   warn:[],
+   ref:'commission_record.py write → _make_payouts'},
+
+  {id:'payout', k:'auto', x:310, y:1460, w:300, h:64, t:'Payout dibuat otomatis', s:'1 payout per penerima',
+   who:'Sistem', where:'Commissions → <b>Payouts</b> (tidak ada tombol New)',
+   input:[],
+   auto:['Dikelompokkan per company + employee/partner + payment date.','Komisi berikutnya untuk penerima & tanggal sama masuk ke payout Draft yang sudah ada.','Ready dari approve: payout dibuat saat itu juga. Ready dari pembayaran invoice: cron <i>make payouts</i> dipicu seketika (dan jalan tiap jam sebagai cadangan), supaya bill tidak tercampur dengan rekonsiliasi pembayaran.','Payout tidak bisa dibuat, diedit, atau dihapus manual.'],
+   warn:['Saat cron pertama jalan, 10 komisi Ready lama (6 employee, 4 partner) langsung masuk payout.'],
+   ref:'commission_record.py _make_payouts · commission_batch.py create'},
+  {id:'emp', k:'money', x:70, y:1580, w:260, h:64, t:'Process & Generate', s:'journal entry employee',
+   who:'Payout Officer', where:'Payouts → payout employee → <b>Process &amp; Generate</b>',
+   input:[],
+   auto:['1 journal entry: Dr Commission Expense / Cr Commission Payable, posted.','Komisi jadi Settled, payout Processed.'],
+   warn:['Rencananya employee dibayar lewat payroll; integrasi payroll belum ada.','Journal dipilih otomatis (general/purchase pertama).'],
+   ref:'commission_batch.py _generate_employee_journal_entry'},
+  {id:'bill', k:'money', x:630, y:1580, w:260, h:64, t:'Vendor bill posted', s:'otomatis, terkunci',
+   who:'Sistem', where:'Payout partner → smart button <b>Documents</b>',
+   input:[],
+   auto:['1 vendor bill per payout, 1 baris per komisi dengan Partner Payout Product (account & tax dari produk).','Langsung posted; komisi Settled, payout Processed.','Reset to Draft / Cancel di bill ditolak: harus lewat Cancel Payout.'],
+   warn:[],
+   ref:'commission_batch.py _generate_partner_vendor_bill · account_move.py _check_commission_payout_lock'},
+  {id:'paid', k:'money', x:310, y:1700, w:300, h:64, t:'Mark as Paid', s:'hanya ganti status',
+   who:'Payout Officer', where:'Payouts → <b>Mark as Paid</b>',
+   input:[],
+   auto:['Komisi Settled jadi Paid, payout Paid.'],
+   warn:['Tidak membuat payment dan tidak mengecek bill sudah dibayar.'],
+   ref:'commission_batch.py action_mark_paid'},
+  {id:'cancelpayout', k:'bad', x:710, y:1700, w:190, h:64, t:'Cancel Payout', s:'satu-satunya jalan',
+   who:'Payout Officer', where:'Payouts → <b>Cancel Payout</b>',
+   input:[],
+   auto:['Bill/entry ikut di-cancel.','Komisi kembali Ready dengan tanda <b>Payout On Hold</b>, tidak ikut payout otomatis.','Dibayar ulang lewat tombol <b>Create Payout</b> di komisi (atau massal di list).'],
+   warn:['Ditolak kalau vendor bill sudah dibayar; batalkan pembayarannya dulu.'],
+   ref:'commission_batch.py action_cancel · commission_record.py action_create_payout'},
+];
+const LABEL = {user:'User mengisi / klik',auto:'Otomatis',cfg:'Setup sekali',money:'Dokumen akuntansi',bad:'Batal',dec:'Keputusan sistem'};
+const COL = {user:'--user',auto:'--auto',cfg:'--cfg',money:'--money',bad:'--bad',dec:'--dec'};
+const BG = {user:'--user-bg',auto:'--auto-bg',cfg:'--cfg-bg',money:'--money-bg',bad:'--bad-bg',dec:'--dec-bg'};
+
+const g = document.getElementById('nodes');
+const ns = 'http://www.w3.org/2000/svg';
+const el = (n, a) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+
+N.forEach(n => {
+  const grp = el('g', {class:'node k-' + n.k, tabindex:0, role:'button', 'aria-label':n.t, 'data-id':n.id});
+  const cx = n.x + n.w/2, cy = n.y + n.h/2;
+  if (n.diamond) {
+    grp.appendChild(el('polygon', {points:`${cx},${n.y} ${n.x+n.w},${cy} ${cx},${n.y+n.h} ${n.x},${cy}`}));
+  } else {
+    grp.appendChild(el('rect', {x:n.x, y:n.y, width:n.w, height:n.h, rx:10}));
+  }
+  const t = el('text', {x:cx, y:cy-3, 'text-anchor':'middle', class:'t'}); t.textContent = n.t; grp.appendChild(t);
+  const s = el('text', {x:cx, y:cy+15, 'text-anchor':'middle', class:'s'}); s.textContent = n.s; grp.appendChild(s);
+  if (n.warn.length) {
+    const bx = n.diamond ? cx + 34 : n.x + n.w - 6, by = n.diamond ? n.y + 26 : n.y + 6;
+    grp.appendChild(el('circle', {cx:bx, cy:by, r:9, class:'badge'}));
+    const b = el('text', {x:bx, y:by+4, 'text-anchor':'middle', class:'badge-t'}); b.textContent = '!'; grp.appendChild(b);
+  }
+  grp.addEventListener('mouseenter', () => { if (!pinned) show(n); });
+  grp.addEventListener('focus', () => show(n));
+  grp.addEventListener('click', () => { pinned = n.id; show(n); if (innerWidth < 980) panel.scrollIntoView({behavior:'smooth'}); });
+  grp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); grp.dispatchEvent(new Event('click')); } });
+  g.appendChild(grp);
+});
+
+let pinned = null;
+const panel = document.getElementById('panel');
+function show(n) {
+  document.querySelectorAll('.node').forEach(x => x.classList.toggle('active', x.dataset.id === n.id));
+  let h = `<span class="kind" style="background:var(${BG[n.k]});color:var(${COL[n.k]})">${LABEL[n.k]}</span>`;
+  h += `<h2>${n.t}</h2><p style="color:var(--muted)">${n.s}</p>`;
+  h += `<h4>Siapa · Di mana</h4><div class="where"><b>${n.who}</b><br>${n.where}</div>`;
+  if (n.input.length) {
+    h += `<h4>Field yang diisi</h4><table><tr><th>Field (label di layar)</th><th>Contoh</th></tr>`;
+    n.input.forEach(([f, ex, note]) => {
+      h += `<tr><td class="f">${f}</td><td class="ex">${ex}</td></tr>`;
+      if (note) h += `<tr><td colspan="2" style="color:var(--muted);font-size:12.5px;padding-top:0">${note}</td></tr>`;
+    });
+    h += `</table>`;
+  }
+  h += `<h4>Yang terjadi otomatis</h4><ul>${n.auto.map(a => `<li>${a}</li>`).join('')}</ul>`;
+  if (n.warn.length) h += `<h4>Hati-hati</h4><div class="warn"><ul>${n.warn.map(a => `<li>${a}</li>`).join('')}</ul></div>`;
+  h += `<div class="ref">Kode: <code>${n.ref}</code></div>`;
+  if (pinned) h += `<p class="ref"><a href="#" id="unpin" style="color:var(--muted)">Lepas pin (kembali ke mode hover)</a></p>`;
+  panel.innerHTML = h;
+  const u = document.getElementById('unpin');
+  if (u) u.onclick = e => { e.preventDefault(); pinned = null; show(n); };
+}
+</script>
+</body>
+</html>

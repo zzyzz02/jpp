@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riset Jungla Properties</title>
+<style>
+:root{
+  --bg:#f7f6f2;--surface:#ffffff;--surface-2:#efede6;--text:#1d1d1b;--muted:#5f5e57;
+  --border:#dcd9cf;--accent:#2f6b4f;--accent-soft:#e3efe8;--warn:#9a5b00;--warn-soft:#fbf0dc;
+  --bad:#a33a2b;--bad-soft:#f8e4e0;--good:#2f6b4f;--code:#efede6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151614;--surface:#1e201d;--surface-2:#262924;--text:#e9e8e3;--muted:#a3a29a;
+    --border:#363933;--accent:#7cc4a0;--accent-soft:#203329;--warn:#e7b260;--warn-soft:#352a17;
+    --bad:#ec8f80;--bad-soft:#3a221e;--good:#7cc4a0;--code:#262924;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151614;--surface:#1e201d;--surface-2:#262924;--text:#e9e8e3;--muted:#a3a29a;
+  --border:#363933;--accent:#7cc4a0;--accent-soft:#203329;--warn:#e7b260;--warn-soft:#352a17;
+  --bad:#ec8f80;--bad-soft:#3a221e;--good:#7cc4a0;--code:#262924;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:32px 16px 80px}
+header h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+header p{color:var(--muted);margin:0}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border);margin:24px -16px 0;padding:10px 16px;overflow-x:auto;white-space:nowrap}
+nav.toc a{color:var(--muted);text-decoration:none;font-size:.9rem;margin-right:16px}
+nav.toc a:hover,nav.toc a:focus{color:var(--accent)}
+section{margin-top:48px;scroll-margin-top:56px}
+h2{font-size:1.4rem;margin:0 0 12px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+h3{font-size:1.1rem;margin:24px 0 8px}
+p,li{max-width:75ch}
+a{color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:12px 0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+.kpi b{display:block;font-size:1.6rem;line-height:1.2}
+.kpi span{color:var(--muted);font-size:.88rem}
+.tbl{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--surface-2);font-weight:600}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font-size:.78rem;padding:1px 8px;border-radius:99px;font-weight:600;white-space:nowrap}
+.ok{background:var(--accent-soft);color:var(--good)}
+.mid{background:var(--warn-soft);color:var(--warn)}
+.no{background:var(--bad-soft);color:var(--bad)}
+.note{border-left:4px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:6px;margin:12px 0}
+.key{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:6px;margin:12px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.88em}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.flow div{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:.9rem}
+.flow i{color:var(--muted);font-style:normal}
+.arch{display:grid;gap:10px}
+.arch .layer{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--surface)}
+.arch .layer h4{margin:0 0 8px;font-size:.95rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:.88rem}
+.chips span.hl{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+ol.q li{margin-bottom:8px}
+.src li{font-size:.88rem;word-break:break-all}
+footer{margin-top:60px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>PT Jungla Pulau Properties</h1>
+  <p>Riset calon klien: bisnis, properti, PMS yang dipakai sekarang (GuestPro dan Little Hotelier), dan peluang implementasi Odoo. Data dari riset web per 22 Oktober 2026.</p>
+</header>
+
+<nav class="toc" aria-label="Daftar isi">
+  <a href="#ringkasan">Ringkasan</a>
+  <a href="#profil">Profil PT</a>
+  <a href="#properti">Properti</a>
+  <a href="#investor">Model investor</a>
+  <a href="#guestpro">GuestPro</a>
+  <a href="#lh">Little Hotelier</a>
+  <a href="#banding">Perbandingan</a>
+  <a href="#odoo">Solusi Odoo</a>
+  <a href="#pms">Opsi PMS</a>
+  <a href="#lisensi">Lisensi</a>
+  <a href="#fase">Fase</a>
+  <a href="#pertanyaan">Pertanyaan</a>
+  <a href="#risiko">Risiko</a>
+  <a href="#sumber">Sumber</a>
+</nav>
+
+<!-- RINGKASAN -->
+<section id="ringkasan">
+  <h2>Ringkasan</h2>
+  <div class="grid">
+    <div class="kpi"><b>5</b><span>properti di dokumen klien</span></div>
+    <div class="kpi"><b>±42</b><span>unit sewa (villa, suite, bungalow)</span></div>
+    <div class="kpi"><b>±95</b><span>villa dibangun seluruh grup (HM + Jungla)</span></div>
+    <div class="kpi"><b>6</b><span>user back office</span></div>
+  </div>
+  <div class="key">
+    <p><strong>Rekomendasi:</strong> jual Odoo sebagai pusat back office seluruh grup. Strukturnya multi-company (satu company per properti plus holding), dan isinya accounting, purchasing, inventory, POS restoran, serta laporan bagi hasil untuk investor. Lalu tawarkan PMS sebagai upsell. Kamu sudah punya modul <code>dhs_hotel_*</code> di Odoo 19, tinggal ditambah channel manager.</p>
+  </div>
+  <p>Alasannya:</p>
+  <ul>
+    <li>Little Hotelier cuma PMS ringan. Tidak ada POS, inventory, API, atau laporan gabungan.</li>
+    <li>GuestPro lebih lengkap, tapi accounting-nya bersifat operasional, bukan statutory. API-nya juga belum terbuka.</li>
+    <li>Tidak satu pun dari keduanya bisa membuat <strong>owner statement per unit per investor</strong>. Padahal model bisnis mereka bertumpu pada investor.</li>
+  </ul>
+</section>
+
+<!-- PROFIL -->
+<section id="profil">
+  <h2>1. Profil PT</h2>
+  <div class="card">
+    <table>
+      <tr><th style="width:30%">Nama</th><td>PT. Jungla Pulau Properties</td></tr>
+      <tr><th>Lokasi</th><td>Kuta, Kec. Pujut, Lombok Tengah, NTB (kantor grup: Jl. Raya Kuta)</td></tr>
+      <tr><th>Pimpinan</th><td>Aitor Pérez Marí, pengusaha asal Ibiza, Spanyol. Keluarganya pemilik Hotel Buenavista di Santa Eulària.</td></tr>
+      <tr><th>Perusahaan saudara</th><td><strong>Hakuna Matata Properties</strong> (developer): jual-beli, pembangunan, akuisisi lahan</td></tr>
+      <tr><th>Bidang usaha (PDF)</th><td>Real estate, manajemen villa (hotel), restoran</td></tr>
+      <tr><th>Website</th><td>junglapulauproperties.com masih "Under Development". Properti dipasarkan lewat hakunamatataproperties.com</td></tr>
+      <tr><th>User back office</th><td>6 user</td></tr>
+      <tr><th>Kebutuhan keuangan</th><td>Tiap properti punya <strong>Neraca, Laba Rugi, Arus Kas sendiri</strong> dan <strong>rekening bank sendiri</strong></td></tr>
+    </table>
+  </div>
+
+  <h3>Alur bisnis</h3>
+  <div class="flow">
+    <div>Sewa lahan (leasehold) dari pemilik lokal</div><i>lalu</i>
+    <div>Investor danai desain dan pembangunan</div><i>lalu</i>
+    <div>Hakuna Matata membangun</div><i>lalu</i>
+    <div>Jungla operasikan sebagai hotel</div><i>lalu</i>
+    <div>Profit sewa dibagi ke investor</div>
+  </div>
+
+  <h3>Peta grup</h3>
+  <p>Menurut Diario de Ibiza (Oktober 2025), Hakuna Matata dan Jungla sudah membangun ±95 villa dalam kurang dari setahun, dan sedang menjalankan 8 proyek.</p>
+  <div class="tbl"><table>
+    <tr><th>Entitas / proyek</th><th>Peran</th><th>Relevansi</th></tr>
+    <tr><td>Hakuna Matata Properties</td><td>Developer, jual unit ke investor</td><td>Calon company kedua di Odoo (Project, CRM, penjualan unit)</td></tr>
+    <tr><td>Jungla Pulau Properties</td><td>Operator villa/hotel + restoran</td><td>Klien utama</td></tr>
+    <tr><td>Xamara's Group</td><td>Perusahaan terpisah (co-founder Camilo), fokus villa wellness</td><td>Di luar scope. Jual Jumanji Tribe (20 villa, klaim okupansi 65%, ADR €155–165)</td></tr>
+    <tr><td>Hakuna Matata Gili Air</td><td>Hotel + restoran sushi + beach club di Gili Air</td><td>Mungkin masuk scope nanti (belum terverifikasi)</td></tr>
+    <tr><td>Pantera Villas, Ibiza Livin</td><td>Proyek baru (Pantera klaim yield 17,14%, serah terima Juni 2026)</td><td>Pipeline properti yang akan dikelola</td></tr>
+    <tr><td>Sirkuit karting Lombok</td><td>Usaha lain milik HM</td><td>Di luar scope</td></tr>
+  </table></div>
+  <div class="note">Implikasi desain: pertumbuhan properti cepat. Struktur Odoo harus siap ditambah company dan properti baru tanpa perlu re-implementasi.</div>
+</section>
+
+<!-- PROPERTI -->
+<section id="properti">
+  <h2>2. Properti: satu nama berisi berapa kamar?</h2>
+  <p><strong>Jawaban singkat:</strong> satu nama properti terdiri dari <strong>banyak unit</strong>. Hampir semua unitnya villa 1 kamar (dijual utuh per villa). Pengecualiannya Buenavista yang 2 kamar, Hyde yang berupa suite hotel, dan Limbo yang berupa bungalow dengan pool bersama.</p>
+  <div class="tbl"><table>
+    <tr><th>Properti</th><th>Lokasi</th><th>Unit</th><th>Kamar / unit</th><th>Dijual per</th><th>Status &amp; rating</th><th>Harga / malam</th></tr>
+    <tr><td><strong>Hyde Boutique Hotel</strong><br><small>"Hyde Villas" di PDF</small></td><td>Jl. Raya Kuta No.5</td><td>3 suite</td><td>1 (king, plunge pool)</td><td>Suite</td><td><span class="tag ok">Operasional</span> 8.0–9.3. Front desk 07–17</td><td>±Rp938rb</td></tr>
+    <tr><td><strong>Orca Villas</strong></td><td>Kuta</td><td>±4 villa <span class="tag mid">verifikasi</span></td><td>1 (59 m², plunge pool, dapur)</td><td>Villa</td><td><span class="tag ok">Operasional</span> Booking.com 9.3</td><td>mulai €65</td></tr>
+    <tr><td><strong>Buenavista Lux Villas</strong></td><td>Areguling (bukit)</td><td>7 villa</td><td>2 (bambu/batu, private pool)</td><td>Villa</td><td><span class="tag ok">Operasional</span> Booking.com 9.2</td><td>mulai ±Rp982rb</td></tr>
+    <tr><td><strong>Paniora Loft Villas</strong></td><td>Kuta / Merendeng</td><td>14 villa</td><td>1 (private pool, mountain view)</td><td>Villa</td><td><span class="tag mid">Baru buka</span> 7.9 (17 review)</td><td>belum ditemukan</td></tr>
+    <tr><td><strong>Limbo Lux Bungalows</strong></td><td>Areguling</td><td>14 bungalow</td><td>1 (pool bersama, adults only)</td><td>Kamar</td><td><span class="tag ok">Operasional</span> 8.2 (56 review), hanya sarapan</td><td>±$53–60</td></tr>
+  </table></div>
+
+  <h3>Implikasi untuk sistem</h3>
+  <ul>
+    <li>Hierarki data: <code>Company (properti)</code>, lalu <code>Room Type</code>, lalu <code>Unit / Room</code>, lalu <code>Investor (owner unit)</code>.</li>
+    <li>Tiap unit perlu jadi <strong>analytic account</strong> sendiri supaya revenue dan cost bisa dihitung per unit untuk bagi hasil.</li>
+    <li>Front desk tidak 24 jam (umumnya 07/09–17). Butuh online check-in atau instruksi otomatis.</li>
+    <li>Channel yang terlihat aktif: Booking.com, Expedia/Hotels.com, Airbnb, tiket.com. Direct booking via WhatsApp, bayar transfer bank di muka.</li>
+  </ul>
+
+  <h3>Restoran</h3>
+  <div class="note">Belum terkonfirmasi restoran mana yang dikelola Jungla. Kandidat kuatnya <strong>Knalpot Tropical Bistro</strong>, yang alamatnya sama dengan Hyde (Jl. Raya Kuta No.5), punya pool dan bar "Captikus", dan buka sejak Januari 2023. <strong>Tanyakan ke klien.</strong></div>
+</section>
+
+<!-- INVESTOR -->
+<section id="investor">
+  <h2>3. Model investor: nilai jual utama</h2>
+  <div class="tbl"><table>
+    <tr><th>Properti</th><th>Harga unit ke investor</th></tr>
+    <tr><td>Limbo Lux Bungalows</td><td>mulai €89.000</td></tr>
+    <tr><td>Paniora Loft Villas</td><td>mulai €119.000</td></tr>
+    <tr><td>Pantera Villas</td><td>mulai €149.000 (klaim yield 17,14%/tahun)</td></tr>
+    <tr><td>Buenavista Lux Villas</td><td>mulai €169.000</td></tr>
+  </table></div>
+  <ul>
+    <li>Leasehold <strong>80 tahun</strong>, investasi sekali bayar, investor dapat "annual rental profits".</li>
+    <li>Tim mereka mengurus konstruksi, perizinan, dan property management.</li>
+    <li>Persentase bagi hasil dan management fee <strong>tidak dipublikasi</strong>. Kemungkinan ada di halaman brosur yang berupa gambar.</li>
+  </ul>
+  <div class="key">
+    <p><strong>Kenapa ini penting:</strong> mayoritas investor orang asing (Spanyol, UAE, Jerman, Meksiko, Singapura). Mereka butuh laporan rutin yang transparan. GuestPro dan Little Hotelier tidak punya fitur ini. Di Odoo, owner statement per unit bisa dikirim otomatis tiap bulan dan dilihat investor lewat <strong>portal</strong>. User portal tidak kena biaya lisensi.</p>
+  </div>
+  <h3>Isi owner statement (usulan)</h3>
+  <ul>
+    <li>Room nights terjual, okupansi, ADR per unit</li>
+    <li>Gross revenue (per channel), dikurangi komisi OTA, dikurangi biaya langsung unit (laundry, amenities, maintenance)</li>
+    <li>Management fee Jungla, lalu net profit dan porsi investor</li>
+    <li>Status pembayaran ke investor (vendor bill / payment)</li>
+  </ul>
+</section>
+
+<!-- GUESTPRO -->
+<section id="guestpro">
+  <h2>4. GuestPro (Indonesia)</h2>
+  <p>Vendor lokal dari Bali (Blahbatuh, Gianyar). Situs: guestpro.id / guestpro.ai. <em>Jangan disamakan dengan guestpro.com, PMS Spanyol yang berbeda perusahaan.</em></p>
+  <div class="tbl"><table>
+    <tr><th>Area</th><th>Fitur</th><th>Catatan</th></tr>
+    <tr><td>Front Desk</td><td>Reservasi, folio, deposit, night audit, guest profile, group reservation</td><td><span class="tag ok">Lengkap</span></td></tr>
+    <tr><td>Channel Manager</td><td>60+ channel OTA, rates, availability, min night, CTA/CTD</td><td><span class="tag ok">Ada</span></td></tr>
+    <tr><td>Booking Engine</td><td>Termasuk plugin WordPress dan Google Free Booking Links</td><td><span class="tag ok">Ada</span></td></tr>
+    <tr><td>POS</td><td>Outlet, shift, complimentary, charge ke kamar</td><td><span class="tag ok">Ada</span></td></tr>
+    <tr><td>Logistik</td><td>Inventory, PO, receiving, stock opname, issuing. PR dan market list hanya di tier Professional</td><td><span class="tag ok">Ada</span></td></tr>
+    <tr><td>Accounting</td><td>COA 4 level, jurnal manual, kas &amp; bank, AP/AR + aging, laba rugi, neraca, GL, laba rugi per departemen</td><td><span class="tag mid">Operasional</span></td></tr>
+    <tr><td>Rekonsiliasi bank</td><td>Tidak ditemukan</td><td><span class="tag no">Tidak terbukti</span></td></tr>
+    <tr><td>PPN / e-Faktur Coretax</td><td>Tidak ditemukan</td><td><span class="tag no">Tidak terbukti</span></td></tr>
+    <tr><td>Konsolidasi multi-company</td><td>Tidak ditemukan</td><td><span class="tag no">Tidak terbukti</span></td></tr>
+    <tr><td>Multi-property</td><td>Hanya di tier Professional</td><td><span class="tag mid">Tier atas</span></td></tr>
+    <tr><td>Aset tetap</td><td>"Aset Management" di tier Professional</td><td><span class="tag mid">Belum jelas</span></td></tr>
+  </table></div>
+  <p>Catatan alur data: jurnal dari front desk dan POS baru masuk ke laporan accounting <strong>setelah night audit dan proses "Posting Jurnal" manual</strong>.</p>
+
+  <h3>API GuestPro</h3>
+  <ul>
+    <li><strong>Terdokumentasi publik</strong> (<code>grb-api-docs.guestpro.id</code>): hanya untuk channel manager "Revenue Booster". Isinya POST untuk availability, rates, restrictions, dan reservations, dengan auth header <code>api-key</code> dan <code>hotel_code</code>.</li>
+    <li><strong>Tidak ada endpoint publik</strong> untuk folio, revenue, guest, atau GL.</li>
+    <li>Halaman pricing mencantumkan "Limited API", "Standard API", dan "Advance API" per tier. Isinya tidak dijelaskan.</li>
+    <li>Halaman guestpro.ai/guestpro-api berisi materi marketing ("custom integrations") tanpa daftar endpoint, webhook, atau harga.</li>
+  </ul>
+  <div class="note"><strong>Kesimpulan:</strong> GuestPro <strong>layak disebut PMS</strong>. Integrasi ke Odoo mungkin bisa, tapi <strong>harus dikonfirmasi ke vendor</strong>. Kalau API-nya tidak tersedia, fallback-nya import export harian dari Report Builder.</div>
+  <p>Harga: tidak dipublikasi (price on request). Ada 3 tier (Basic, Standard, Professional) dan trial 14 hari. Klaim 1.200+ hotel dan restoran di Asia Tenggara. Tim ±20 orang. Belum ada review independen.</p>
+</section>
+
+<!-- LITTLE HOTELIER -->
+<section id="lh">
+  <h2>5. Little Hotelier (SiteMinder)</h2>
+  <p>PMS dari SiteMinder (Australia) untuk properti kecil, 1–30 kamar.</p>
+  <div class="tbl"><table>
+    <tr><th>Area</th><th>Status</th><th>Catatan</th></tr>
+    <tr><td>Channel manager + booking engine</td><td><span class="tag ok">Kuat</span></td><td>Ini fungsi intinya</td></tr>
+    <tr><td>Front desk</td><td><span class="tag mid">Dasar</span></td><td>Kalender, check-in/out, folio sederhana, invoice</td></tr>
+    <tr><td>Housekeeping</td><td><span class="tag mid">Dasar</span></td><td>Hanya status dirty, clean, inspected</td></tr>
+    <tr><td>POS restoran</td><td><span class="tag no">Tidak ada</span></td><td></td></tr>
+    <tr><td>Purchasing / inventory</td><td><span class="tag no">Tidak ada</span></td><td></td></tr>
+    <tr><td>Accounting</td><td><span class="tag no">Export CSV saja</span></td><td>Untuk Xero/QuickBooks, tanpa sync live</td></tr>
+    <tr><td>Multi-property</td><td><span class="tag no">Lemah</span></td><td>Login terpisah per properti, tanpa laporan gabungan. Layer "group" ±$250–350/properti belum terverifikasi</td></tr>
+    <tr><td>API untuk hotel</td><td><span class="tag no">Tidak ada</span></td><td>Direct Booking API hanya untuk rates dan availability (website)</td></tr>
+  </table></div>
+
+  <h3>Harga</h3>
+  <ul>
+    <li><strong>Basics:</strong> ±$39/bulan + fee 1% per booking</li>
+    <li><strong>Pro:</strong> ±$109–179/bulan, tergantung jumlah kamar, tanpa fee booking</li>
+    <li>Ditagih per properti. Untuk 5 properti berarti 5 langganan.</li>
+  </ul>
+
+  <h3>Jalur integrasi resmi: SiteMinder Exchange (SMX)</h3>
+  <ol>
+    <li>Isi Integration Application Form dan tanda tangan perjanjian partner. Fee tidak dipublikasi.</li>
+    <li>Bangun endpoint <strong>SOAP 1.1 HTTPS</strong> yang menerima push <code>OTA_HotelResNotifRQ</code> (auth WSSE) dan membalas <code>OTA_HotelResNotifRS</code>.</li>
+    <li>Sertifikasi (±1 minggu), lalu pilot (±1 minggu), lalu live. Total ±60 hari.</li>
+    <li>Data yang didapat: <strong>reservasi saja, satu arah</strong> (Reserved, Cancelled, No-show, In-house, Checked-out). Tidak ada rates/availability dan tidak ada data pembayaran.</li>
+  </ol>
+  <p>Ada wrapper tidak resmi (hotelier.tools, cotlet.dev) yang memakai login web Little Hotelier. Status beta dan tidak didukung SiteMinder, jadi <strong>jangan dipakai untuk produksi klien</strong>.</p>
+
+  <h3>Review pengguna</h3>
+  <p>Capterra ±4.1, G2 3.7. Keluhan utama: UI lambat, bug double booking dan room closure, laporan terbatas, support lambat, tidak bisa merge guest, tidak ada audit log.</p>
+
+  <div class="note"><strong>Kesimpulan:</strong> Little Hotelier <strong>bukan PMS yang proper</strong> untuk grup 5 properti dengan restoran. Ini pada dasarnya channel manager plus kalender. Celah inilah yang membuka peluang menawarkan PMS.</div>
+</section>
+
+<!-- PERBANDINGAN -->
+<section id="banding">
+  <h2>6. Perbandingan</h2>
+  <div class="tbl"><table>
+    <tr><th>Kebutuhan Jungla</th><th>Little Hotelier</th><th>GuestPro</th><th>Odoo + modul hotel sendiri</th></tr>
+    <tr><td>Reservasi &amp; front desk</td><td><span class="tag mid">Dasar</span></td><td><span class="tag ok">Ya</span></td><td><span class="tag ok">Ya</span> (<code>dhs_hotel_base</code>)</td></tr>
+    <tr><td>Channel manager OTA</td><td><span class="tag ok">Ya</span></td><td><span class="tag ok">Ya</span></td><td><span class="tag mid">Via Channex</span></td></tr>
+    <tr><td>POS restoran</td><td><span class="tag no">Tidak</span></td><td><span class="tag ok">Ya</span></td><td><span class="tag ok">Ya</span></td></tr>
+    <tr><td>Purchasing &amp; inventory</td><td><span class="tag no">Tidak</span></td><td><span class="tag ok">Ya</span></td><td><span class="tag ok">Ya</span></td></tr>
+    <tr><td>Laporan keuangan per properti</td><td><span class="tag no">Tidak</span></td><td><span class="tag mid">Per departemen</span></td><td><span class="tag ok">Multi-company</span></td></tr>
+    <tr><td>Konsolidasi grup</td><td><span class="tag no">Tidak</span></td><td><span class="tag no">Tidak terbukti</span></td><td><span class="tag ok">Ya</span></td></tr>
+    <tr><td>Rekonsiliasi bank</td><td><span class="tag no">Tidak</span></td><td><span class="tag no">Tidak terbukti</span></td><td><span class="tag ok">Ya</span></td></tr>
+    <tr><td>PPN e-Faktur Coretax / PB1</td><td><span class="tag no">Tidak</span></td><td><span class="tag no">Tidak terbukti</span></td><td><span class="tag ok">Ya</span> (<code>l10n_id_efaktur_coretax</code>, <code>dhs_bappenda_integration</code>)</td></tr>
+    <tr><td>Owner statement investor</td><td><span class="tag no">Tidak</span></td><td><span class="tag no">Tidak</span></td><td><span class="tag mid">Custom module</span></td></tr>
+    <tr><td>Proyek pembangunan villa</td><td><span class="tag no">Tidak</span></td><td><span class="tag no">Tidak</span></td><td><span class="tag ok">Project + analytic</span></td></tr>
+    <tr><td>API terbuka</td><td><span class="tag no">Partner only</span></td><td><span class="tag mid">Konfirmasi vendor</span></td><td><span class="tag ok">JSON-2 API</span></td></tr>
+  </table></div>
+</section>
+
+<!-- ODOO -->
+<section id="odoo">
+  <h2>7. Solusi Odoo yang ditawarkan</h2>
+
+  <h3>Struktur perusahaan</h3>
+  <div class="arch">
+    <div class="layer"><h4>Holding / konsolidasi</h4><div class="chips"><span class="hl">PT Jungla Pulau Properties (induk)</span></div></div>
+    <div class="layer"><h4>Company per properti: neraca, laba rugi, arus kas, dan bank masing-masing</h4>
+      <div class="chips"><span>Orca Villas</span><span>Buenavista Villas</span><span>Hyde Villas</span><span>Limbo Lux Bungalows</span><span>Paniora Villas</span><span>Restoran (jika pajak terpisah)</span></div></div>
+    <div class="layer"><h4>Analytic plan (dimensi laporan)</h4>
+      <div class="chips"><span>Unit / villa</span><span>Investor</span><span>Departemen (Room, F&amp;B, Tour)</span><span>Proyek konstruksi</span><span>Channel OTA</span></div></div>
+  </div>
+  <div class="note">Kenapa multi-company, bukan cukup analytic? Analytic hanya memisahkan <strong>laba rugi</strong>. Neraca, arus kas, dan rekening bank terpisah (yang diminta di PDF) butuh company terpisah. Konsekuensinya: wajib Odoo <strong>Custom plan</strong>.</div>
+
+  <h3>Modul per area</h3>
+  <div class="tbl"><table>
+    <tr><th>Area</th><th>Modul Odoo</th><th>Yang diselesaikan</th></tr>
+    <tr><td>Accounting</td><td>Accounting, <code>l10n_id</code>, <code>l10n_id_efaktur_coretax</code>, Assets, Consolidation</td><td>Laporan per properti dan konsolidasi, PPN 12% (DPP 11/12), rekonsiliasi bank, aset (bangunan, furnitur)</td></tr>
+    <tr><td>Pajak daerah</td><td><code>dhs_bappenda_integration</code> (milikmu)</td><td>PB1 / pajak hotel &amp; restoran daerah Lombok Tengah</td></tr>
+    <tr><td>Purchasing</td><td>Purchase, <code>dhs_hotel_purchase</code></td><td>PR/PO amenities, linen, bahan restoran, approval</td></tr>
+    <tr><td>Inventory</td><td>Inventory (gudang per properti)</td><td>Stok amenities, minibar, F&amp;B, stock opname</td></tr>
+    <tr><td>Restoran</td><td>POS Restaurant, <code>dhs_hotel_restaurant</code>, <code>dhs_pos_self_order</code></td><td>Order, split bill, charge ke kamar, self-order QR</td></tr>
+    <tr><td>Investor</td><td>Custom module + Portal</td><td>Owner statement per unit, payout investor, dokumen kontrak</td></tr>
+    <tr><td>Konstruksi</td><td>Project, Purchase, analytic per proyek</td><td>Biaya pembangunan villa per investor/proyek</td></tr>
+    <tr><td>Dokumen &amp; kontrak</td><td>Documents, Sign, <code>dhs_hotel_sign_document</code></td><td>Lease lahan 80 tahun, perjanjian investor, registration card tamu</td></tr>
+    <tr><td>Dashboard</td><td><code>dhs_dashboard_ninja</code>, <code>dhs_hotel_report</code></td><td>Okupansi, ADR, RevPAR per properti</td></tr>
+  </table></div>
+</section>
+
+<!-- PMS -->
+<section id="pms">
+  <h2>8. Opsi PMS</h2>
+
+  <h3>Opsi A: integrasi PMS existing (lebih aman untuk penawaran awal)</h3>
+  <div class="tbl"><table>
+    <tr><th>PMS</th><th>Cara integrasi</th><th>Kelayakan</th></tr>
+    <tr><td>GuestPro</td><td>API custom (konfirmasi vendor), atau import export harian (revenue, payment)</td><td><span class="tag mid">Bisa, tergantung vendor</span></td></tr>
+    <tr><td>Little Hotelier</td><td>Import CSV accounting export (manual atau terjadwal)</td><td><span class="tag mid">Manual</span></td></tr>
+    <tr><td>Little Hotelier via SMX</td><td>Jadi partner SiteMinder, bangun SOAP endpoint, sertifikasi ±60 hari</td><td><span class="tag no">Tidak sepadan untuk 1 klien</span></td></tr>
+  </table></div>
+
+  <h3>Opsi B: ganti PMS ke Odoo (upsell)</h3>
+  <p>Kamu sudah punya 17 modul <code>dhs_*</code> di <code>odoo19/hotel19</code>: base, accounting, purchase, restaurant, night audit, room audit, shift, report, banquet, advanced room, sign document, Bappenda, dan dashboard. Bagian yang kurang adalah <strong>channel manager</strong>.</p>
+  <div class="tbl"><table>
+    <tr><th>Channel manager</th><th>Biaya</th><th>Catatan</th></tr>
+    <tr><td><strong>Channex.io</strong> (bangun connector sendiri)</td><td>±$130/bulan + $7/hotel (white-label)</td><td>REST API terbuka dan dokumentasi bagus. Hanya dijual ke vendor PMS, jadi kamu yang kontrak dan bisa jadi recurring revenue.</td></tr>
+    <tr><td>CODEerts Hotel PMS</td><td>$599 (OPL-1) + langganan Channex</td><td>Sudah v17–19, two-way Channex. Bisa dipelajari atau dipakai sebagai jalan pintas.</td></tr>
+    <tr><td>Webkul QloApps CM</td><td>€257,60 + $30/bulan/properti</td><td>v19, tapi terikat ke base hotel Webkul</td></tr>
+    <tr><td>OCA <code>pms</code></td><td>Gratis</td><td>Branch 19.0 baru sebagian termigrasi dan tanpa channel manager. Jangan dipakai.</td></tr>
+  </table></div>
+  <div class="key"><strong>Argumen jualan opsi B:</strong> satu sistem. Folio tamu langsung jadi jurnal, POS restoran bisa charge ke kamar, dan revenue per unit otomatis masuk ke owner statement. Tidak perlu integrasi, tidak ada double input, tidak ada 5 langganan Little Hotelier.</div>
+</section>
+
+<!-- LISENSI -->
+<section id="lisensi">
+  <h2>9. Lisensi Odoo</h2>
+  <div class="tbl"><table>
+    <tr><th>Plan</th><th>USD / user / bulan</th><th>IDR (perkiraan)</th><th>Catatan</th></tr>
+    <tr><td>Standard</td><td>$24,90 promo / $31,10 normal</td><td>Rp110.000 / Rp137.500</td><td>Tidak mendukung multi-company</td></tr>
+    <tr><td><strong>Custom</strong></td><td>$49 promo / $61 normal</td><td>Rp170.000–255.000 (sumber berbeda)</td><td><strong>Wajib</strong>. Mencakup multi-company, Studio, external API, Odoo.sh / on-premise</td></tr>
+  </table></div>
+  <p>Estimasi untuk 6 user dengan Custom plan: <strong>±Rp1,0–1,5 juta/bulan</strong>. Investor dan tamu sebagai user portal tidak dihitung. Minta quote resmi dari Odoo atau partner.</p>
+  <div class="note">Cek lisensi modul Enterprise (<code>account_reports</code>, <code>documents</code>, <code>account_asset</code>) yang ada di folder <code>odoo17/hotel17</code> sebelum dipakai ulang untuk klien ini.</div>
+</section>
+
+<!-- FASE -->
+<section id="fase">
+  <h2>10. Usulan fase implementasi</h2>
+  <p><em>Urutan saran. Durasi belum diestimasi karena butuh discovery dulu.</em></p>
+  <details open><summary>Fase 0: Discovery</summary>
+    <ul><li>Wawancara 6 user, mapping proses existing, dan cek PMS mana dipakai di properti mana</li><li>Struktur legal (satu PT atau banyak PT), skema bagi hasil investor, pajak restoran</li><li>Dapatkan sample laporan keuangan dan owner report saat ini</li></ul></details>
+  <details><summary>Fase 1: Fondasi accounting</summary>
+    <ul><li>Setup multi-company, COA, pajak (PPN, PB1), bank per properti</li><li>Opening balance dan aset tetap</li><li>Laporan per properti dan konsolidasi</li></ul></details>
+  <details><summary>Fase 2: Operasional back office</summary>
+    <ul><li>Purchase + Inventory per properti</li><li>POS Restaurant</li><li>Integrasi atau import data dari PMS existing (opsi A)</li></ul></details>
+  <details><summary>Fase 3: Investor &amp; proyek</summary>
+    <ul><li>Custom module owner statement per unit, payout investor, portal investor</li><li>Project untuk konstruksi villa baru, Documents/Sign untuk kontrak lease dan investor</li></ul></details>
+  <details><summary>Fase 4 (upsell): PMS penuh di Odoo</summary>
+    <ul><li>Deploy modul <code>dhs_hotel_*</code>, connector Channex, booking engine website, payment link</li><li>Migrasi reservasi future dari GuestPro/Little Hotelier, lalu cut-over per properti</li></ul></details>
+</section>
+
+<!-- PERTANYAAN -->
+<section id="pertanyaan">
+  <h2>11. Pertanyaan untuk meeting klien</h2>
+  <ol class="q">
+    <li>Properti mana pakai GuestPro dan mana pakai Little Hotelier? Kenapa berbeda?</li>
+    <li>Apakah tiap properti badan hukum (PT) sendiri, atau satu PT dengan pembukuan terpisah per properti?</li>
+    <li>Restoran yang mana? Apakah punya NPWP atau pelaporan pajak sendiri?</li>
+    <li>Skema investor: berapa persen bagi hasil, berapa management fee, laporan bulanan atau tahunan, dalam EUR atau IDR?</li>
+    <li>Biaya apa saja yang dibebankan ke investor (maintenance, komisi OTA, furnitur)?</li>
+    <li>Siapa 6 user itu dan apa perannya (accounting, purchasing, manager properti)?</li>
+    <li>Saat ini accounting pakai software apa (atau Excel)? Siapa konsultan pajaknya?</li>
+    <li>Apakah Hakuna Matata (developer), Gili Air, Pantera, dan Ibiza Livin akan masuk ke sistem yang sama?</li>
+    <li>Bersedia ganti PMS, atau PMS existing harus tetap?</li>
+    <li>Target go-live dan budget kisaran?</li>
+  </ol>
+</section>
+
+<!-- RISIKO -->
+<section id="risiko">
+  <h2>12. Risiko &amp; catatan</h2>
+  <ul>
+    <li><strong>Data belum terverifikasi:</strong> jumlah unit Orca (dari 1 sumber), restoran, persentase bagi hasil, dan PMS yang dipakai per properti.</li>
+    <li><strong>Pertumbuhan cepat:</strong> struktur harus mudah ditambah company dan properti. Jangan hardcode 5 properti.</li>
+    <li><strong>Multi-currency:</strong> investor bertransaksi dalam EUR, operasional dalam IDR. Siapkan kurs.</li>
+    <li><strong>Reputasi pembayaran:</strong> sekarang transfer bank di muka via WhatsApp, dan ada 1 komplain "scam". Booking engine dengan payment gateway resmi bisa jadi nilai tambah.</li>
+    <li><strong>Integrasi GuestPro:</strong> jangan janjikan real-time sebelum vendor konfirmasi API.</li>
+    <li><strong>Little Hotelier:</strong> jangan janjikan integrasi API. Jalurnya hanya CSV.</li>
+  </ul>
+</section>
+
+<!-- SUMBER -->
+<section id="sumber">
+  <h2>Sumber</h2>
+  <details><summary>Daftar URL</summary>
+  <ul class="src">
+    <li>https://hakunamatataproperties.com/</li>
+    <li>https://hakunamatataproperties.com/hyde-boutique-hotel</li>
+    <li>https://hakunamatataproperties.com/buenavista-lux-villas</li>
+    <li>https://hakunamatataproperties.com/paniora-loft-villas</li>
+    <li>https://hakunamatataproperties.com/limbo-lux-bungalow</li>
+    <li>https://pubhtml5.com/osxbj/muwn/Buenavista_Lux_Villas_2025/</li>
+    <li>https://oportunidad.hakunamatataproperties.com/</li>
+    <li>https://www.diariodeibiza.es/empresas-en-ibiza/2025/10/30/casas-payesas-ibiza-conquistan-indonesia-bc-122933427.html</li>
+    <li>https://www.tiket.com/en-id/homes/indonesia/orca-villas-907001783166875571</li>
+    <li>https://orca-villas-kuta-lombok.hotelmix.co.nz/</li>
+    <li>https://id.hotels.com/en/ho3853426464/</li>
+    <li>https://limbo-luxury.bestlombokhotels.com/en/</li>
+    <li>https://accommodation.info/hotel/buenavistaluxvillas</li>
+    <li>https://xamarasgroup.com/invest/</li>
+    <li>https://www.restaurantknalpot.com/</li>
+    <li>https://www.guestpro.id/en/hotel-cloud-pms/</li>
+    <li>https://www.guestpro.id/harga/</li>
+    <li>https://guestpro.ai/pricing/</li>
+    <li>https://guestpro.ai/guestpro-api/</li>
+    <li>https://grb-api-docs.guestpro.id/</li>
+    <li>https://help.guestpro.id/</li>
+    <li>https://hoteltechreport.com/operations/property-management-systems/guestpro</li>
+    <li>https://www.littlehotelier.com/pricing/</li>
+    <li>https://developer.siteminder.com/get-started/resources/faq</li>
+    <li>https://developer.siteminder.com/smx-api/guides/integration-requirements</li>
+    <li>https://hotelier.tools/blog/little-hotelier-api</li>
+    <li>https://hotelier.tools/blog/little-hotelier-integrations</li>
+    <li>https://www.capterra.com/p/144307/Little-Hotelier/reviews/</li>
+    <li>https://github.com/OCA/pms/</li>
+    <li>https://www.codeerts.com/apps/codeerts_hotel</li>
+    <li>https://docs.channex.io/guides/pms-integration-guide</li>
+    <li>https://www.odoo.com/documentation/19.0/applications/finance/fiscal_localizations/indonesia.html</li>
+    <li>https://www.odoo.com/pricing</li>
+  </ul>
+  </details>
+</section>
+
+<footer>Riset internal untuk persiapan proposal. Item bertanda "verifikasi" atau "tidak terbukti" perlu dikonfirmasi ke klien atau vendor.</footer>
+</div>
+</body>
+</html>

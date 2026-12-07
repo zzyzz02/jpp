@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jungla Feature Flow</title>
+<style>
+:root{
+  --bg:#f6f6f3;--card:#fff;--ink:#1d1d1b;--muted:#6b6b66;--line:#cfcfc8;--code:#efefea;
+  --user:#15803d;--user-bg:#e5f5ea;--auto:#6d28d9;--auto-bg:#efe8ff;
+  --cfg:#1d4ed8;--cfg-bg:#e6edff;--money:#b45309;--money-bg:#fdf1dc;
+  --ext:#57534e;--ext-bg:#ebe9e4;--opt:#0e7490;--opt-bg:#dff3f6;
+  --bad:#b91c1c;--bad-bg:#fde6e6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#131312;--card:#1d1d1b;--ink:#ecece8;--muted:#a3a39c;--line:#45453f;--code:#2a2a27;
+    --user:#5fd28a;--user-bg:#173322;--auto:#b79bff;--auto-bg:#2a2142;
+    --cfg:#7aa2ff;--cfg-bg:#1a2540;--money:#f0b45a;--money-bg:#3a2a12;
+    --ext:#c4c0b8;--ext-bg:#2c2b28;--opt:#5fd0e3;--opt-bg:#12323a;
+    --bad:#ff8a8a;--bad-bg:#3d1a1a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#131312;--card:#1d1d1b;--ink:#ecece8;--muted:#a3a39c;--line:#45453f;--code:#2a2a27;
+  --user:#5fd28a;--user-bg:#173322;--auto:#b79bff;--auto-bg:#2a2142;
+  --cfg:#7aa2ff;--cfg-bg:#1a2540;--money:#f0b45a;--money-bg:#3a2a12;
+  --ext:#c4c0b8;--ext-bg:#2c2b28;--opt:#5fd0e3;--opt-bg:#12323a;
+  --bad:#ff8a8a;--bad-bg:#3d1a1a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header,section{max-width:1280px;margin:0 auto;padding:20px 16px 4px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 10px;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;border:2px solid}
+.layout{max-width:1280px;margin:0 auto;padding:12px 16px 20px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+@media (max-width:980px){.layout{grid-template-columns:1fr}}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;overflow-x:auto}
+svg{display:block;width:100%;min-width:760px;height:auto}
+svg text{fill:var(--ink);font:13px system-ui,sans-serif}
+svg .t{font-weight:650;font-size:13.5px}
+svg .s{fill:var(--muted);font-size:11.5px}
+svg .lane{fill:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+svg .col{fill:var(--muted);font-size:12px;font-weight:650}
+svg .edge{stroke:var(--muted);stroke-width:1.6;fill:none}
+svg .edge.dash{stroke-dasharray:5 4}
+svg .edge.opt{stroke:var(--opt)}
+svg .elbl{fill:var(--muted);font-size:11.5px;font-weight:600}
+.node{cursor:pointer}
+.node rect{stroke-width:2;transition:filter .12s}
+.node:hover rect,.node:focus rect{filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.node.active rect{stroke-width:3.5}
+.node:focus{outline:none}
+.node:focus-visible rect{stroke-width:3.5}
+.k-user rect{fill:var(--user-bg);stroke:var(--user)}
+.k-auto rect{fill:var(--auto-bg);stroke:var(--auto)}
+.k-cfg rect{fill:var(--cfg-bg);stroke:var(--cfg)}
+.k-money rect{fill:var(--money-bg);stroke:var(--money)}
+.k-ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.k-opt rect{fill:var(--opt-bg);stroke:var(--opt);stroke-dasharray:6 4}
+.badge{fill:var(--bad)}
+.badge-t{fill:#fff;font-size:11px;font-weight:700}
+
+aside{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;max-height:calc(100vh - 24px);overflow:auto}
+aside h2{font-size:18px;margin:0 0 2px}
+.kind{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin:0 6px 8px 0}
+aside h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+aside p{margin:4px 0}
+.where{background:var(--code);border-radius:8px;padding:8px 10px;font-size:13.5px}
+.where b{font-weight:650}
+ul{margin:4px 0;padding-left:18px}
+li{margin:3px 0}
+.warn{background:var(--bad-bg);color:var(--bad);border-radius:8px;padding:8px 10px;font-size:13px}
+.warn ul{margin:0}
+.ref{font-size:12px;color:var(--muted);margin-top:12px}
+code{font:12px ui-monospace,Menlo,monospace;background:var(--code);padding:1px 4px;border-radius:4px}
+.hint{color:var(--muted);font-size:14px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.box h3{margin:0 0 8px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700;border-bottom:0}
+tr[data-id]{cursor:pointer}
+tr[data-id]:hover td{background:var(--code)}
+footer{max-width:1280px;margin:0 auto;padding:16px 16px 48px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Jungla Pulau Properties: peta fitur &amp; alur data</h1>
+  <p class="sub">Dari penawaran <b>SO/10/00002</b> (22 Okt 2026). Fase 1 = back-office Odoo untuk 5 villa + restoran; reservasi &amp; OTA tetap di PMS. Kotak bergaris putus-putus = <b>Next Phase (opsional)</b>. Arahkan kursor atau klik kotak untuk detail fitur standar Odoo, penerapan untuk Jungla, dan ketentuannya. Tanda <b style="color:var(--bad)">!</b> = ada prasyarat / ketentuan / di luar lingkup.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--cfg-bg);border-color:var(--cfg)"></i>Setup awal (Initial Setup)</span>
+    <span><i class="sw" style="background:var(--user-bg);border-color:var(--user)"></i>User mengisi / klik</span>
+    <span><i class="sw" style="background:var(--auto-bg);border-color:var(--auto)"></i>Otomatis / laporan sistem</span>
+    <span><i class="sw" style="background:var(--money-bg);border-color:var(--money)"></i>Dokumen akuntansi</span>
+    <span><i class="sw" style="background:var(--ext-bg);border-color:var(--ext)"></i>Sistem luar (PMS)</span>
+    <span><i class="sw" style="background:var(--opt-bg);border-color:var(--opt);border-style:dashed"></i>Next Phase (opsional)</span>
+  </div>
+</header>
+
+<div class="layout">
+<div class="chart">
+<svg id="flow" viewBox="0 0 980 1370" role="img" aria-label="Flowchart fitur dan alur data implementasi Odoo Jungla">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker>
+    <marker id="aro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--opt)"/></marker>
+  </defs>
+
+  <text x="20" y="22" class="lane">0 · Setup awal</text>
+  <text x="20" y="150" class="lane">1 · Operasional harian</text>
+  <text x="20" y="574" class="lane">2 · Akuntansi per properti</text>
+  <text x="20" y="808" class="lane">3 · Laporan &amp; owner statement</text>
+  <text x="20" y="1150" class="lane">4 · Next Phase (opsional)</text>
+  <line x1="20" y1="130" x2="960" y2="130" stroke="var(--line)"/>
+  <line x1="20" y1="554" x2="960" y2="554" stroke="var(--line)"/>
+  <line x1="20" y1="788" x2="960" y2="788" stroke="var(--line)"/>
+  <line x1="20" y1="1130" x2="960" y2="1130" stroke="var(--line)"/>
+
+  <text x="170" y="174" text-anchor="middle" class="col">Restoran · POS</text>
+  <text x="490" y="174" text-anchor="middle" class="col">Villa · PMS → Odoo</text>
+  <text x="810" y="174" text-anchor="middle" class="col">Pembelian &amp; stok</text>
+
+  <!-- lane 1 columns -->
+  <path d="M170 244 V272" class="edge" marker-end="url(#ar)"/>
+  <path d="M170 334 V362" class="edge" marker-end="url(#ar)"/>
+  <path d="M170 424 V452" class="edge" marker-end="url(#ar)"/>
+  <path d="M490 244 V272" class="edge" marker-end="url(#ar)"/>
+  <path d="M490 334 V362" class="edge" marker-end="url(#ar)"/>
+  <path d="M490 424 V452" class="edge" marker-end="url(#ar)"/>
+  <text x="500" y="352" class="elbl">CSV / Excel</text>
+  <path d="M810 244 V272" class="edge" marker-end="url(#ar)"/>
+  <path d="M810 334 V362" class="edge" marker-end="url(#ar)"/>
+  <path d="M810 424 V452" class="edge" marker-end="url(#ar)"/>
+
+  <!-- into journal -->
+  <path d="M170 514 V632 H348" class="edge" marker-end="url(#ar)"/>
+  <text x="180" y="540" class="elbl">jurnal penjualan + PB1</text>
+  <path d="M490 514 V598" class="edge" marker-end="url(#ar)"/>
+  <text x="500" y="540" class="elbl">jurnal pendapatan kamar</text>
+  <path d="M810 514 V632 H632" class="edge" marker-end="url(#ar)"/>
+  <text x="820" y="540" class="elbl">bill → hutang</text>
+
+  <!-- journal to supporting features -->
+  <path d="M490 664 V682 M137 682 H852 M137 682 V700 M375 682 V700 M613 682 V700 M852 682 V700" class="edge"/>
+
+  <!-- to reports -->
+  <path d="M137 764 V780 M375 764 V780 M613 764 V780 M852 764 V780 M137 780 H852" class="edge"/>
+  <path d="M300 780 V828" class="edge" marker-end="url(#ar)"/>
+  <path d="M680 780 V828" class="edge" marker-end="url(#ar)"/>
+  <path d="M300 892 V914 H680 V892 M490 914 V938" class="edge" marker-end="url(#ar)"/>
+  <path d="M490 1002 V1036" class="edge" marker-end="url(#ar)"/>
+
+  <!-- optional -->
+  <path d="M137 1234 V1254 M375 1234 V1254 M613 1234 V1254 M852 1234 V1254 M137 1254 H852" class="edge dash opt"/>
+  <path d="M490 1254 V1276" class="edge dash opt" marker-end="url(#aro)"/>
+
+  <g id="nodes"></g>
+</svg>
+</div>
+
+<aside id="panel" aria-live="polite">
+  <p class="hint">Arahkan kursor atau klik salah satu kotak di flowchart.</p>
+  <p class="hint">Baca dari atas: <b>0 · Setup</b>, lalu tiga sumber transaksi harian (restoran, villa via PMS, pembelian) yang semuanya jadi jurnal bertag properti, lalu laporan per properti, konsolidasi, dan owner statement. Lane 4 = komponen tambahan yang bisa diambil kapan saja.</p>
+</aside>
+</div>
+
+<section>
+<div class="grid">
+  <div class="box">
+    <h3>Fase 1: Back-Office Terintegrasi</h3>
+    <table id="t-f1"><tr><th>Komponen</th><th>Cakupan</th></tr></table>
+  </div>
+  <div class="box">
+    <h3>Next Phase (opsional, bisa diambil bersama Fase 1 atau setelahnya)</h3>
+    <table id="t-np"><tr><th>Komponen</th><th>Estimasi</th></tr></table>
+  </div>
+  <div class="box">
+    <h3>Jadwal Fase 1 (± 12 minggu)</h3>
+    <table>
+      <tr><th>Tahap</th><th>Minggu</th></tr>
+      <tr><td>1. Initial Setup: kick-off, requirement, pemetaan alur</td><td>1–2</td></tr>
+      <tr><td>2. Konfigurasi: Accounting, Assets, Purchase, Inventory, POS, master data, saldo awal</td><td>2–5</td></tr>
+      <tr><td>3. Development: laporan per properti &amp; konsolidasi, owner statement, integrasi PMS</td><td>4–9</td></tr>
+      <tr><td>4. UAT &amp; Training</td><td>9–11</td></tr>
+      <tr><td>5. Go Live: cut-over data, pendampingan</td><td>12</td></tr>
+      <tr><td>6. Maintenance gratis</td><td>30 hari</td></tr>
+    </table>
+  </div>
+  <div class="box">
+    <h3>Ketentuan</h3>
+    <ul style="font-size:13px">
+      <li>Maintenance gratis 30 hari sejak go live; setelahnya tersedia support bulanan (opsional).</li>
+      <li>Penambahan properti baru setelah go live dikenakan biaya per properti.</li>
+      <li>Perubahan scope ditangani sebagai change request.</li>
+      <li>Data client dijaga kerahasiaannya.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Di luar lingkup</h3>
+    <ul style="font-size:13px">
+      <li>Lisensi Odoo Enterprise (dibayar client ke Odoo), server / hosting.</li>
+      <li>Hardware: PC/tablet, printer, cash drawer, layar dapur, EDC.</li>
+      <li>Perubahan di sistem PMS sisi vendor.</li>
+      <li>Next Phase, kecuali diambil.</li>
+      <li>Integrasi langsung mesin absensi; portal investor online.</li>
+      <li>Migrasi data historis besar; fitur baru setelah go live.</li>
+    </ul>
+  </div>
+</div>
+</section>
+<footer>Sumber: SO_10_00002 - Jungla Pulau Properties.pdf. Klik baris tabel komponen untuk menyorot kotaknya di flowchart.</footer>
+
+<script>
+const F1 = 'Fase 1', NP = 'Next Phase';
+const C = {
+  basic:[F1,'Basic Application','Accounting, Fixed Assets, laporan per properti & konsolidasi'],
+  purch:[F1,'Purchasing & Inventory','Purchase request, PO, penerimaan, stok per properti'],
+  pos:[F1,'POS for Restaurant','POS, Kitchen Display, PB1, charge to room'],
+  owner:[F1,'Owner Statement','Laporan berkala per properti untuk pemilik / investor'],
+  pmsi:[F1,'Integrasi PMS','Import Little Hotelier / GuestPro jadi jurnal'],
+  crm:[NP,'CRM','2–4 minggu'], proj:[NP,'Project','2–4 minggu'],
+  pay:[NP,'Employee & Payroll','3–4 minggu'], pmscm:[NP,'PMS & Channel Manager','6–8 minggu'],
+};
+const W4 = [30, 268, 506, 744];
+
+const N = [
+  /* 0 · setup */
+  {id:'struct', k:'cfg', c:'basic', x:W4[0], y:34, w:215, h:64, t:'Struktur properti', s:'5 villa + restoran',
+   who:'Konsultan + tim keuangan', where:'Initial Setup: konfigurasi perusahaan &amp; struktur per properti',
+   std:['Multi-company / analytic accounting','Jurnal dan rekening bank'],
+   jungla:['Orca Villas, Buenavista Villas, Hyde Villas, Limbo Lux Bungalows, Paniora Villas, dan Restoran','Tiap properti punya laporan sendiri, sekaligus bisa dilihat konsolidasi','Rekening bank dan jurnal terpisah per properti','Setiap transaksi diberi tag properti dan unit'],
+   auto:[], warn:['Penambahan properti baru setelah go live dikenakan biaya per properti.'], ref:'§1, §2.1, §3.1'},
+  {id:'coa', k:'cfg', c:'basic', x:W4[1], y:34, w:215, h:64, t:'Bagan akun & pajak', s:'PPN · PB1 · IDR/EUR',
+   who:'Konsultan', where:'Initial Setup: bagan akun, pajak',
+   std:['Chart of accounts dan jurnal','Pajak (PPN, PB1)','Multi-currency'],
+   jungla:['Transaksi dalam IDR maupun EUR','PB1 10% untuk penjualan restoran'],
+   auto:[], warn:[], ref:'§2.1, §3.1'},
+  {id:'master', k:'cfg', c:'basic', x:W4[2], y:34, w:215, h:64, t:'Master data & saldo awal', s:'produk, vendor, menu, aset',
+   who:'Konsultan + tim client', where:'Initial Setup &amp; Konfigurasi (minggu 2–5)',
+   std:['Master produk dan kategori','Master vendor dan harga vendor','Lokasi / gudang','Menu POS, kategori, harga, varian','Aset tetap','Saldo awal'],
+   jungla:['Gudang per properti dan restoran'],
+   auto:[], warn:['Migrasi data historis dalam jumlah besar di luar lingkup.'], ref:'§2.1, §4, §5'},
+  {id:'mapping', k:'cfg', c:'pmsi', x:W4[3], y:34, w:215, h:64, t:'Mapping akun PMS', s:'jenis transaksi → akun',
+   who:'Tim keuangan client + konsultan', where:'Tahap requirement',
+   std:[], jungla:['Setiap jenis transaksi PMS dipetakan ke akun dan properti yang sesuai'],
+   auto:['Dipakai otomatis setiap kali file PMS diimpor.'],
+   warn:['Client menyediakan contoh file export dari masing-masing PMS (minimal 1 bulan).','Client menyediakan daftar jenis transaksi dan akun (mapping akun).','Format export PMS dibekukan sebelum development; perubahan setelahnya = change request.'],
+   ref:'§3.5 Prasyarat'},
+
+  /* 1 · restoran */
+  {id:'posorder', k:'user', c:'pos', x:30, y:184, w:280, h:60, t:'Pesanan POS', s:'dine-in / take-away',
+   who:'Kasir / waiter', where:'Point of Sale → buka sesi',
+   std:['Menu, kategori, harga, varian / modifier','Pesanan dine-in dan take-away dengan floor plan meja','Split bill, diskon, catatan pesanan'],
+   jungla:[], auto:[],
+   warn:['Hardware (tablet/PC kasir, printer struk, cash drawer, layar dapur, EDC) disediakan client.'], ref:'§3.3'},
+  {id:'kds', k:'auto', c:'pos', x:30, y:274, w:280, h:60, t:'Kitchen Display', s:'baru → disiapkan → siap',
+   who:'Dapur / bar', where:'Layar dapur / bar',
+   std:['Pesanan dari kasir tampil langsung di layar dapur / bar','Status pesanan: baru, sedang disiapkan, siap'],
+   jungla:[], auto:['Pesanan terkirim ke layar begitu dibuat di kasir.'], warn:[], ref:'§3.3'},
+  {id:'pospay', k:'user', c:'pos', x:30, y:364, w:280, h:60, t:'Pembayaran', s:'tunai · EDC · QRIS · charge to room',
+   who:'Kasir', where:'POS → Payment',
+   std:['Metode pembayaran: tunai, kartu / EDC, QRIS, charge to room'],
+   jungla:['Charge to room untuk tamu villa'],
+   auto:['PB1 10% dihitung otomatis.'], warn:[], ref:'§3.3'},
+  {id:'posclose', k:'user', c:'pos', x:30, y:454, w:280, h:60, t:'Tutup sesi kasir', s:'rekap kas per shift',
+   who:'Kasir / supervisor', where:'POS → Close Session',
+   std:['Buka dan tutup sesi kasir (shift) dengan rekap kas','Laporan penjualan per produk, kategori, kasir, dan periode'],
+   jungla:[],
+   auto:['Stok bahan / produk berkurang otomatis dari penjualan.','Jurnal akuntansi penjualan tercatat otomatis.'], warn:[], ref:'§3.3'},
+
+  /* 1 · PMS */
+  {id:'pms', k:'ext', c:'pmsi', x:350, y:184, w:280, h:60, t:'Little Hotelier / GuestPro', s:'reservasi & OTA tetap di sini',
+   who:'Front office', where:'PMS yang dipakai sekarang (bukan Odoo)',
+   std:[], jungla:['PMS = source of truth untuk reservasi, tamu, dan pendapatan kamar','Odoo hanya membaca; tidak mengubah data di PMS','Koneksi OTA tetap lewat PMS; operasional front office tidak berubah'],
+   auto:[], warn:['Perubahan / pengembangan di sistem PMS sisi vendor di luar lingkup.'], ref:'§3.5'},
+  {id:'export', k:'user', c:'pmsi', x:350, y:274, w:280, h:60, t:'Export laporan PMS', s:'harian / mingguan',
+   who:'Tim keuangan', where:'Di PMS masing-masing',
+   std:[], jungla:['Little Hotelier: Accounting Export (CSV) + laporan pembayaran','GuestPro: laporan Jurnal Transaction (Excel) setelah night audit'],
+   auto:[], warn:[], ref:'§3.5 Cara kerja'},
+  {id:'upload', k:'user', c:'pmsi', x:350, y:364, w:280, h:60, t:'Upload ke Odoo', s:'import file',
+   who:'Tim keuangan', where:'Odoo → wizard import PMS (development)',
+   std:[], jungla:['Data yang dibaca: pendapatan kamar dan layanan per properti, pembayaran tamu dan metodenya, pajak dan biaya layanan, komisi OTA (bila tersedia)'],
+   auto:['Setiap jenis transaksi dipetakan ke akun dan properti sesuai mapping.'], warn:[], ref:'§3.5'},
+  {id:'pmsjournal', k:'auto', c:'pmsi', x:350, y:454, w:280, h:60, t:'Jurnal + log import', s:'per tanggal & per properti',
+   who:'Sistem', where:'Otomatis setelah upload',
+   std:[], jungla:[],
+   auto:['Jurnal terbentuk otomatis per tanggal dan per properti.','Data yang sudah pernah diimpor ditolak otomatis.','Setiap import tercatat di log; dipantau selama masa maintenance.'],
+   warn:['Integrasi otomatis via API hanya lewat change request, bila vendor PMS menyediakan API.','Tidak dipakai lagi kalau Next Phase PMS & Channel Manager diaktifkan.'], ref:'§3.5, §2.6'},
+
+  /* 1 · purchasing */
+  {id:'pr', k:'user', c:'purch', x:670, y:184, w:280, h:60, t:'Purchase Request', s:'dari properti / restoran',
+   who:'Staf properti / dapur', where:'Purchase → Request',
+   std:['Permintaan pembelian'],
+   jungla:['Bahan baku restoran','Amenities, linen, dan perlengkapan villa'], auto:[], warn:[], ref:'§3.2'},
+  {id:'approval', k:'user', c:'purch', x:670, y:274, w:280, h:60, t:'Approval', s:'persetujuan pembelian',
+   who:'Manager / atasan', where:'Purchase → Approve',
+   std:['Persetujuan pembelian (approval)'], jungla:[], auto:[], warn:[], ref:'§3.2'},
+  {id:'po', k:'user', c:'purch', x:670, y:364, w:280, h:60, t:'PO & penerimaan barang', s:'stok masuk gudang properti',
+   who:'Purchasing / gudang', where:'Purchase Order → Receive',
+   std:['Purchase Order','Penerimaan barang'],
+   jungla:['Barang masuk ke gudang properti / restoran yang meminta'],
+   auto:['Stok bertambah dan dinilai (valuasi) otomatis.'], warn:[], ref:'§3.2'},
+  {id:'bill', k:'money', c:'purch', x:670, y:454, w:280, h:60, t:'Vendor Bill', s:'cocok PO + penerimaan',
+   who:'Accounting', where:'Purchase Order → Create Bill',
+   std:['Pencocokan PO, penerimaan barang, dan vendor bill'],
+   jungla:['Pembayaran sesuai barang yang benar-benar diterima','Biaya pembelian tercatat ke properti yang meminta'], auto:[], warn:[], ref:'§3.2'},
+
+  /* 2 · accounting */
+  {id:'journal', k:'money', c:'basic', x:350, y:600, w:280, h:64, t:'Jurnal per properti & unit', s:'semua transaksi bertag properti',
+   who:'Sistem + Accounting', where:'Accounting → Journal Entries',
+   std:['Customer invoice dan vendor bill','Analytic accounting','Multi-currency'],
+   jungla:['Sumber jurnal: POS, import PMS, vendor bill, penyusutan aset (dan payroll bila diambil)','Setiap transaksi diberi tag properti dan unit','IDR maupun EUR'], auto:[], warn:[], ref:'§3.1'},
+  {id:'bank', k:'user', c:'basic', x:W4[0], y:700, w:215, h:64, t:'Pembayaran & rekonsiliasi', s:'per rekening properti',
+   who:'Accounting', where:'Accounting → Bank → Reconcile',
+   std:['Pembayaran dan rekonsiliasi bank'],
+   jungla:['Rekening bank terpisah per properti'], auto:[], warn:[], ref:'§3.1'},
+  {id:'alloc', k:'user', c:'basic', x:W4[1], y:700, w:215, h:64, t:'Alokasi biaya bersama', s:'split ke beberapa properti',
+   who:'Accounting', where:'Distribusi analytic di baris bill / jurnal',
+   std:['Analytic accounting'],
+   jungla:['Biaya bersama dapat dialokasikan ke beberapa properti'], auto:[], warn:[], ref:'§3.1'},
+  {id:'inventory', k:'auto', c:'purch', x:W4[2], y:700, w:215, h:64, t:'Inventory', s:'stok per properti, opname',
+   who:'Gudang / sistem', where:'Inventory',
+   std:['Lokasi / gudang','Penerimaan dan pengeluaran barang','Stock opname','Valuasi stok'],
+   jungla:['Pemakaian amenities dan bahan baku tercatat sebagai biaya properti','Monitoring stok minimum'], auto:[], warn:[], ref:'§3.2'},
+  {id:'assets', k:'auto', c:'basic', x:W4[3], y:700, w:215, h:64, t:'Fixed Assets', s:'penyusutan otomatis',
+   who:'Accounting / sistem', where:'Accounting → Assets',
+   std:['Pencatatan aset tetap','Penyusutan otomatis','Pelepasan / penjualan aset'],
+   jungla:['Bangunan, furnitur, dan peralatan villa per properti','Beban penyusutan masuk ke laporan properti terkait'], auto:[], warn:[], ref:'§3.1'},
+
+  /* 3 · reports */
+  {id:'reports', k:'auto', c:'basic', x:150, y:830, w:300, h:62, t:'Laporan per properti', s:'Laba Rugi · Neraca · Arus Kas',
+   who:'Keuangan / manajemen', where:'Accounting → Reporting (development)',
+   std:['General Ledger','Trial Balance','Profit &amp; Loss','Balance Sheet','Cash Flow'],
+   jungla:['Laba Rugi, Neraca, Arus Kas per properti','Perbandingan antar properti dan antar periode','Export ke PDF dan Excel'], auto:[], warn:[], ref:'§3.1, §2.2'},
+  {id:'consol', k:'auto', c:'basic', x:530, y:830, w:300, h:62, t:'Konsolidasi', s:'seluruh properti',
+   who:'Manajemen', where:'Accounting → Reporting (development)',
+   std:[], jungla:['Laporan konsolidasi seluruh properti','Export ke PDF dan Excel'], auto:[], warn:[], ref:'§3.1, §2.2'},
+  {id:'owner', k:'auto', c:'owner', x:340, y:940, w:300, h:62, t:'Owner Statement', s:'berkala per properti',
+   who:'Keuangan', where:'Laporan khusus (development)',
+   std:[], jungla:['Pendapatan kamar dan pendapatan lain per properti','Biaya operasional, management fee, dan biaya lain yang disepakati','Laba bersih dan bagian investor','Ringkasan okupansi (bila data tersedia dari PMS)'],
+   auto:[], warn:['Format dan rumus bagi hasil disepakati pada tahap requirement.'], ref:'§3.4'},
+  {id:'send', k:'user', c:'owner', x:340, y:1038, w:300, h:62, t:'Ke pemilik / investor', s:'PDF & langsung di UI',
+   who:'Keuangan / manajemen', where:'Owner statement → Print PDF / lihat di Odoo',
+   std:[], jungla:['Laporan PDF dan tampilan langsung di UI'], auto:[],
+   warn:['Portal investor online di luar lingkup, kecuali disepakati terpisah.'], ref:'§3.4, §5'},
+
+  /* 4 · optional */
+  {id:'crm', k:'opt', c:'crm', x:W4[0], y:1170, w:215, h:64, t:'CRM', s:'calon investor & tamu',
+   who:'Tim sales', where:'CRM → Pipeline',
+   std:['Pipeline lead dan opportunity','Aktivitas dan pengingat follow-up','Riwayat komunikasi (email, catatan)','Laporan pipeline dan konversi'],
+   jungla:['Pipeline calon investor per proyek / properti','Inquiry direct booking, grup, dan korporat','Follow-up terjadwal untuk tim sales','Data investor tersambung ke owner statement'], auto:[], warn:[], ref:'§3.6 A'},
+  {id:'project', k:'opt', c:'proj', x:W4[1], y:1170, w:215, h:64, t:'Project', s:'bangun & renovasi villa',
+   who:'Project manager', where:'Project',
+   std:['Proyek, tugas, tahapan (kanban)','Penjadwalan dan penanggung jawab','Timesheet','Anggaran dan biaya per proyek (analytic)'],
+   jungla:['Proyek pembangunan villa baru yang didanai investor','Renovasi dan maintenance besar per properti','Biaya pembelian dan vendor tercatat ke proyek','Laporan realisasi biaya vs anggaran'], auto:[], warn:[], ref:'§3.6 B'},
+  {id:'payroll', k:'opt', c:'pay', x:W4[2], y:1170, w:215, h:64, t:'Employee & Payroll', s:'BPJS · PPh 21 TER',
+   who:'HR / keuangan', where:'Employees · Time Off · Attendance · Payroll',
+   std:['Master karyawan, dokumen, departemen, jabatan, kontrak','Jenis dan saldo cuti, pengajuan &amp; persetujuan','Pencatatan absensi','Struktur gaji, payslip per periode, jurnal gaji otomatis'],
+   jungla:['Karyawan dikelompokkan per properti dan restoran','Pengingat kontrak yang akan berakhir','Import absensi dari fingerprint (Excel / CSV)','Gaji pokok, tunjangan, lembur, potongan','BPJS Kesehatan &amp; Ketenagakerjaan, PPh 21 (TER), THR','Pembagian service charge','Biaya gaji tercatat ke properti masing-masing','Slip gaji PDF dan rekap PPh 21 Excel'],
+   auto:[], warn:['Komponen gaji, rumus lembur, dan rumus pembagian service charge disepakati saat requirement.','Integrasi langsung mesin absensi di luar lingkup (hanya import file).'], ref:'§3.6 C'},
+  {id:'pmscm', k:'opt', c:'pmscm', x:W4[3], y:1170, w:215, h:64, t:'PMS & Channel Manager', s:'menggantikan PMS sekarang',
+   who:'Front office', where:'PMS di dalam Odoo',
+   std:[],
+   jungla:['Reservasi dan kalender ketersediaan per properti dan unit','Front desk: check-in, check-out, folio tamu','Housekeeping dan status kamar','Night audit dan posting pendapatan otomatis ke akuntansi','Charge to room dari POS restoran','Sinkronisasi ketersediaan, harga, restriksi ke OTA','Booking Traveloka, tiket.com, Booking.com, Agoda, Airbnb, dll masuk otomatis','Mencegah overbooking antar channel'],
+   auto:[], warn:['Biaya langganan channel manager per properti per bulan dibayar client.','Integrasi PMS Fase 1 tidak lagi dipakai setelah aktif.'], ref:'§3.6 D'},
+  {id:'acc2', k:'money', c:'basic', x:350, y:1278, w:280, h:62, t:'Masuk ke akuntansi per properti', s:'sama dengan lane 2',
+   who:'Sistem', where:'—',
+   std:[], jungla:['Setiap komponen Next Phase berdiri sendiri dan terintegrasi dengan akuntansi per properti','Bisa diambil bersamaan dengan Fase 1 maupun setelahnya'],
+   auto:[], warn:[], ref:'§1, §3.6'},
+];
+
+const LABEL = {user:'User mengisi / klik',auto:'Otomatis / laporan',cfg:'Setup awal',money:'Dokumen akuntansi',ext:'Sistem luar',opt:'Next Phase (opsional)'};
+const ns = 'http://www.w3.org/2000/svg';
+const el = (n, a) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const g = document.getElementById('nodes');
+const panel = document.getElementById('panel');
+let pinned = null;
+
+N.forEach(n => {
+  const grp = el('g', {class:'node k-' + n.k, tabindex:0, role:'button', 'aria-label':n.t, 'data-id':n.id});
+  const cx = n.x + n.w/2, cy = n.y + n.h/2;
+  grp.appendChild(el('rect', {x:n.x, y:n.y, width:n.w, height:n.h, rx:10}));
+  const t = el('text', {x:cx, y:cy-3, 'text-anchor':'middle', class:'t'}); t.textContent = n.t; grp.appendChild(t);
+  const s = el('text', {x:cx, y:cy+15, 'text-anchor':'middle', class:'s'}); s.textContent = n.s; grp.appendChild(s);
+  if (n.warn.length) {
+    grp.appendChild(el('circle', {cx:n.x + n.w - 6, cy:n.y + 6, r:9, class:'badge'}));
+    const b = el('text', {x:n.x + n.w - 6, y:n.y + 10, 'text-anchor':'middle', class:'badge-t'}); b.textContent = '!'; grp.appendChild(b);
+  }
+  grp.addEventListener('mouseenter', () => { if (!pinned) show(n); });
+  grp.addEventListener('focus', () => show(n));
+  grp.addEventListener('click', () => { pinned = n.id; show(n); if (innerWidth < 980) panel.scrollIntoView({behavior:'smooth'}); });
+  grp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); grp.dispatchEvent(new Event('click')); } });
+  g.appendChild(grp);
+});
+
+const list = (title, a) => a.length ? `<h4>${title}</h4><ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+function show(n) {
+  document.querySelectorAll('.node').forEach(x => x.classList.toggle('active', x.dataset.id === n.id));
+  const [phase, comp] = C[n.c];
+  let h = `<span class="kind" style="background:var(--${n.k}-bg);color:var(--${n.k})">${LABEL[n.k]}</span>`;
+  h += `<span class="kind" style="background:var(--code);color:var(--muted)">${phase} · ${comp}</span>`;
+  h += `<h2>${n.t}</h2><p style="color:var(--muted)">${n.s}</p>`;
+  h += `<h4>Siapa · Di mana</h4><div class="where"><b>${n.who}</b><br>${n.where}</div>`;
+  h += list('Fitur standar Odoo', n.std);
+  h += list('Penerapan untuk Jungla', n.jungla);
+  h += list('Yang terjadi otomatis', n.auto);
+  if (n.warn.length) h += `<h4>Prasyarat / ketentuan</h4><div class="warn"><ul>${n.warn.map(a => `<li>${a}</li>`).join('')}</ul></div>`;
+  h += `<div class="ref">Sumber: SO/10/00002 ${n.ref}</div>`;
+  if (pinned) h += `<p class="ref"><a href="#" id="unpin" style="color:var(--muted)">Lepas pin (kembali ke mode hover)</a></p>`;
+  panel.innerHTML = h;
+  const u = document.getElementById('unpin');
+  if (u) u.onclick = e => { e.preventDefault(); pinned = null; show(n); };
+}
+
+/* component tables: click row = highlight its nodes */
+const rows = {t1:'', t2:''};
+for (const key in C) {
+  const [phase, comp, info] = C[key];
+  rows[phase === F1 ? 't1' : 't2'] += `<tr data-id="${key}"><td>${comp}</td><td>${info}</td></tr>`;
+}
+document.getElementById('t-f1').insertAdjacentHTML('beforeend', rows.t1);
+document.getElementById('t-np').insertAdjacentHTML('beforeend', rows.t2);
+document.querySelectorAll('tr[data-id]').forEach(r => r.addEventListener('click', () => {
+  const ids = N.filter(n => n.c === r.dataset.id);
+  document.querySelectorAll('.node').forEach(x => x.classList.toggle('active', ids.some(n => n.id === x.dataset.id)));
+  pinned = ids[0].id; show(ids[0]);
+  document.querySelectorAll('.node').forEach(x => x.classList.toggle('active', ids.some(n => n.id === x.dataset.id)));
+  document.querySelector('.chart').scrollIntoView({behavior:'smooth'});
+}));
+</script>
+</body>
+</html>

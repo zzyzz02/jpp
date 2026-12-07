@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GuestPro V2 API Integration Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --border: #e2e8f0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #090d16;
+        --card-bg: #111827;
+        --text: #f1f5f9;
+        --border: #1e293b;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #090d16;
+      --card-bg: #111827;
+      --text: #f1f5f9;
+      --border: #1e293b;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-blue-500 selection:text-white">
+  <!-- Header -->
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-white shadow-sm">
+          GP
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight text-slate-900 dark:text-white">GuestPro API V2</h1>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 font-mono font-medium">Pull Integration</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Analisis Endpoint Accounting &amp; Statistik Hotel untuk Odoo</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-sm">
+          🌙 / ☀️
+        </button>
+        <span class="text-xs px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 font-mono text-slate-600 dark:text-slate-300">
+          Auth: x-api-key
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Quick Stat Banner -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Jurnal Accounting</div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">Double-Entry</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-500">Tersedia di /reports/jurnal-transaction</p>
+      </div>
+      <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Folio Breakdown</div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-2xl font-bold text-amber-600 dark:text-amber-400">Perlu Perakitan</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-500">Gabung Actual Sales + Room Revenue</p>
+      </div>
+      <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Statistik Hotel</div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-2xl font-bold text-blue-600 dark:text-blue-400">3 dari 7 Metrik</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-500">Available, Pax, Compliments ready</p>
+      </div>
+      <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Gap Metrik</div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-2xl font-bold text-rose-600 dark:text-rose-400">4 Belum Ada</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-500">OOO, House Use, Cancel, No-Show</p>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex border-b border-slate-200 dark:border-slate-800 gap-2">
+      <button onclick="switchTab('accounting')" id="tab-accounting" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-blue-600 text-blue-600 dark:text-blue-400">
+        1. Accounting &amp; Folio
+      </button>
+      <button onclick="switchTab('statistics')" id="tab-statistics" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+        2. Statistik Hotel &amp; Gap
+      </button>
+      <button onclick="switchTab('odoo')" id="tab-odoo" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+        3. Blueprint Sinkronisasi Odoo
+      </button>
+      <button onclick="switchTab('endpoints')" id="tab-endpoints" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+        4. Direktori Semua Endpoint V2
+      </button>
+    </div>
+
+    <!-- TAB 1: ACCOUNTING & FOLIO -->
+    <div id="content-accounting" class="tab-content space-y-6">
+      <div class="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Arsitektur Data Accounting GuestPro &rarr; Odoo</h2>
+        <p class="text-sm text-slate-500 mt-1">GuestPro V2 tidak punya endpoint tunggal "Pull Folio". Data transaksi dibagi menjadi data Jurnal Finansial dan Subledger Transaksi.</p>
+
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Card 1 -->
+          <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-slate-50/50 dark:bg-slate-800/40">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">GET</span>
+              <span class="text-xs text-slate-400 font-mono">/api/v2/reports/jurnal-transaction</span>
+            </div>
+            <h3 class="font-bold text-base mt-2 text-slate-900 dark:text-white">Jurnal Transaksi (Double-Entry)</h3>
+            <p class="text-xs text-slate-500 mt-1">Endpoint utama untuk membuat <code>account.move</code> di Odoo tanpa hitung ulang.</p>
+
+            <div class="mt-3 text-xs space-y-1 font-mono text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800">
+              <div><strong class="text-slate-900 dark:text-white">Params:</strong> start_date, end_date</div>
+              <div><strong class="text-slate-900 dark:text-white">Header:</strong> transaction_no, transaction_date, total_debit, total_credit</div>
+              <div><strong class="text-slate-900 dark:text-white">Detail Line:</strong> account_id, account_name, debit, credit, reference_no, description, transaction_type</div>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-slate-50/50 dark:bg-slate-800/40">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">GET</span>
+              <span class="text-xs text-slate-400 font-mono">/api/v2/reports/actual-sales</span>
+            </div>
+            <h3 class="font-bold text-base mt-2 text-slate-900 dark:text-white">Actual Sales (Folio Summary)</h3>
+            <p class="text-xs text-slate-500 mt-1">Data detail reservasi &amp; folio per tamu dengan breakdown charge kamar &amp; pajak.</p>
+
+            <div class="mt-3 text-xs space-y-1 font-mono text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800">
+              <div><strong class="text-slate-900 dark:text-white">Identitas:</strong> main_folio, folio_no, dates, room_name, name (tamu), status</div>
+              <div><strong class="text-slate-900 dark:text-white">Breakdown:</strong> total_room_charge, total_extra_charge, total_pos, total_rebate</div>
+              <div><strong class="text-slate-900 dark:text-white">Pajak:</strong> total_taxes, total_service, total_commission, total</div>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-slate-50/50 dark:bg-slate-800/40">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">GET</span>
+              <span class="text-xs text-slate-400 font-mono">/api/v2/reports/room-revenue</span>
+            </div>
+            <h3 class="font-bold text-base mt-2 text-slate-900 dark:text-white">Room Revenue (Charge Itemized)</h3>
+            <p class="text-xs text-slate-500 mt-1">Detail baris charge kamar per malam lengkap dengan nama akun dan status audit.</p>
+
+            <div class="mt-3 text-xs space-y-1 font-mono text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800">
+              <div><strong class="text-slate-900 dark:text-white">Field:</strong> folio_no, room_name, account_name, reservation_rates_type</div>
+              <div><strong class="text-slate-900 dark:text-white">Komponen:</strong> price_amount, service_amount, taxes_amount, discount_amount, revenue</div>
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-slate-50/50 dark:bg-slate-800/40">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">GET</span>
+              <span class="text-xs text-slate-400 font-mono">/api/v2/reports/payment</span>
+            </div>
+            <h3 class="font-bold text-base mt-2 text-slate-900 dark:text-white">Payment Report (Metode Bayar)</h3>
+            <p class="text-xs text-slate-500 mt-1">Mencatat pelunasan, cash, kartu kredit, QRIS, atau AR (City Ledger).</p>
+
+            <div class="mt-3 text-xs space-y-1 font-mono text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800">
+              <div><strong class="text-slate-900 dark:text-white">Field:</strong> transaction_no, reference_no, payment_date, total_paid</div>
+              <div><strong class="text-slate-900 dark:text-white">Metode:</strong> payment_method_name, payment_from (contoh: ARPAYMENT), account_name</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: HOTEL STATISTICS -->
+    <div id="content-statistics" class="tab-content hidden space-y-6">
+      <div class="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Matriks Kebutuhan Statistik Hotel</h2>
+        <p class="text-sm text-slate-500 mt-1">Hasil pengecekan ketersediaan 7 metrik statistik operasional hotel di GuestPro Pull API V2.</p>
+
+        <div class="mt-6 overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-400 text-xs uppercase font-semibold">
+                <th class="py-3 px-4">Metrik Diminta</th>
+                <th class="py-3 px-4">Status di API V2</th>
+                <th class="py-3 px-4">Endpoint Sumber</th>
+                <th class="py-3 px-4">Field / Path JSON</th>
+                <th class="py-3 px-4">Rekomendasi / Solusi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+              <tr class="bg-emerald-50/30 dark:bg-emerald-950/20">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Room Available</td>
+                <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">TERSEDIA</span></td>
+                <td class="py-3.5 px-4 font-mono text-xs">/reports/daily-summary<br>/room-availability</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-blue-600 dark:text-blue-400">statistics.room_available<br>total_available</td>
+                <td class="py-3.5 px-4 text-xs">Bisa langsung disinkronkan harian atau per room type.</td>
+              </tr>
+              <tr class="bg-rose-50/30 dark:bg-rose-950/20">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Out of Order (OOO)</td>
+                <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-200">TIDAK ADA</span></td>
+                <td class="py-3.5 px-4 text-slate-400">-</td>
+                <td class="py-3.5 px-4 text-slate-400">-</td>
+                <td class="py-3.5 px-4 text-xs text-rose-600 dark:text-rose-400">Tidak ada di report pull. Minta webhook maintenance / endpoint housekeeping ke GuestPro.</td>
+              </tr>
+              <tr class="bg-rose-50/30 dark:bg-rose-950/20">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">House Use</td>
+                <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-200">TIDAK ADA</span></td>
+                <td class="py-3.5 px-4 text-slate-400">-</td>
+                <td class="py-3.5 px-4 text-slate-400">-</td>
+                <td class="py-3.5 px-4 text-xs">Bisa dideteksi lewat filter reservasi dengan market segment / rate code khusus internal jika diatur di PMS.</td>
+              </tr>
+              <tr class="bg-emerald-50/30 dark:bg-emerald-950/20">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Compliments</td>
+                <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">TERSEDIA (QTY)</span></td>
+                <td class="py-3.5 px-4 font-mono text-xs">/reports/daily-summary<br>/reports/mtd-summary</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-blue-600 dark:text-blue-400">statistics.complimentary</td>
+                <td class="py-3.5 px-4 text-xs">Tersedia jumlah kamar complimentary (number).</td>
+              </tr>
+              <tr class="bg-emerald-50/30 dark:bg-emerald-950/20">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Person in House (Pax)</td>
+                <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">TERSEDIA</span></td>
+                <td class="py-3.5 px-4 font-mono text-xs">/reports/daily-summary<br>/reports/inhouse-reservations</td>
+                <td class="py-3.5 px-4 font-mono text-xs text-blue-600 dark:text-blue-400">statistics.no_of_pax<br>total_no_of_pax</td>
+                <td class="py-3.5 px-4 text-xs">Tersedia total pax + rincian adult &amp; children lengkap.</td>
+              </tr>
+              <tr class="bg-amber-50/30 dark:bg-amber-950/20">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Room Cancel</td>
+                <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200">TIDAK LANGSUNG</span></td>
+                <td class="py-3.5 px-4 font-mono text-xs">/reports/actual-sales (status)<br>/reservation_general_request</td>
+                <td class="py-3.5 px-4 font-mono text-xs">status == 'CANCEL'</td>
+                <td class="py-3.5 px-4 text-xs">Tidak ada counter summary cancel harian di API pull. Harus dihitung dari delta list reservasi.</td>
+              </tr>
+              <tr class="bg-amber-50/30 dark:bg-amber-950/20">
+                <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">Room No Show</td>
+                <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200">TIDAK LANGSUNG</span></td>
+                <td class="py-3.5 px-4 font-mono text-xs">/reports/actual-sales</td>
+                <td class="py-3.5 px-4 font-mono text-xs">status == 'NO_SHOW'</td>
+                <td class="py-3.5 px-4 text-xs">Tidak ada counter harian no-show. Dihitung mandiri via Odoo scheduler saat expected-arrival tidak check-in.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: ODOO BLUEPRINT -->
+    <div id="content-odoo" class="tab-content hidden space-y-6">
+      <div class="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-6">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Blueprint Arsitektur Integrasi ke Odoo</h2>
+          <p class="text-sm text-slate-500 mt-1">Alur rekomendasi pemetaan data dari GuestPro ke model standar Odoo (tanpa type hints, gaya Odoo murni).</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-slate-50/50 dark:bg-slate-800/40 space-y-3">
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> 1. Mapping Jurnal Harian (account.move)
+            </h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Scheduler Odoo menarik <code>/api/v2/reports/jurnal-transaction</code> tiap subuh setelah Night Audit selesai di GuestPro.
+            </p>
+            <ul class="text-xs list-disc list-inside text-slate-600 dark:text-slate-400 space-y-1">
+              <li>Header <code>transaction_no</code> &rarr; <code>move.ref</code></li>
+              <li>Tanggal <code>transaction_date</code> &rarr; <code>move.date</code></li>
+              <li>Akun <code>account_name</code> di-parse kode akunnya &rarr; dicocokkan ke <code>account.account.code</code></li>
+              <li>Baris debit &amp; credit dibuat per detail line</li>
+              <li>Move otomatis di-post bila <code>jurnal_status == 'POSTED'</code></li>
+            </ul>
+          </div>
+
+          <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-slate-50/50 dark:bg-slate-800/40 space-y-3">
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-500"></span> 2. Model Statistik Hotel (hotel.daily.stat)
+            </h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Simpan snapshot performa kamar harian ke model custom Odoo untuk dashboard KPI &amp; reporting manajemen.
+            </p>
+            <ul class="text-xs list-disc list-inside text-slate-600 dark:text-slate-400 space-y-1">
+              <li>Tarik dari <code>/api/v2/reports/daily-summary</code></li>
+              <li>Simpan: <code>total_room</code>, <code>room_sold</code>, <code>room_available</code></li>
+              <li>Simpan pax: <code>no_of_adult</code>, <code>no_of_children</code>, <code>no_of_pax</code></li>
+              <li>Simpan metrik: <code>average_room_rate</code>, <code>rev_par</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Sample Code block -->
+        <div>
+          <div class="flex items-center justify-between pb-2">
+            <span class="text-xs font-mono font-semibold text-slate-500 uppercase">Contoh Kode Sinkronisasi Odoo (Standard Odoo Style - No Type Hints)</span>
+          </div>
+          <pre class="bg-slate-950 text-slate-200 font-mono text-xs p-4 rounded-lg overflow-x-auto leading-relaxed">
+# Contoh model Odoo untuk sinkronisasi GuestPro
+from odoo import models, fields, api
+import requests
+
+class GuestproJournalSync(models.TransientModel):
+    _name = 'guestpro.journal.sync'
+    _description = 'GuestPro Journal Synchronizer'
+
+    date_from = fields.Date(string='Date From', required=True)
+    date_to = fields.Date(string='Date To', required=True)
+
+    def action_sync_journal(self):
+        url = "https://api.guestpro.id/api/v2/reports/jurnal-transaction"
+        headers = {"x-api-key": self.env['ir.config_parameter'].sudo().get_param('guestpro.api_key')}
+        params = {"start_date": self.date_from, "end_date": self.date_to}
+
+        response = requests.get(url, headers=headers, params=params, timeout=30)
+        res_json = response.json()
+
+        if res_json.get('error'):
+            return False
+
+        move_obj = self.env['account.move']
+        account_obj = self.env['account.account']
+
+        for trx in res_json.get('data', []):
+            lines = []
+            for d in trx.get('detail', []):
+                # parse code akun contoh "1.1.01.01 - Kas Kasir"
+                acc_code = d.get('account_name', '').split(' - ')[0].strip()
+                account = account_obj.search([('code', '=', acc_code)], limit=1)
+                if not account:
+                    continue
+                lines.append((0, 0, {
+                    'account_id': account.id,
+                    'name': d.get('description') or trx.get('transaction_no'),
+                    'debit': float(d.get('debit', 0)),
+                    'credit': float(d.get('credit', 0)),
+                }))
+
+            if lines:
+                move_obj.create({
+                    'ref': trx.get('transaction_no'),
+                    'date': trx.get('transaction_date'),
+                    'journal_id': self.env['account.journal'].search([('type', '=', 'general')], limit=1).id,
+                    'line_ids': lines,
+                })
+        return True</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: ENDPOINTS DIRECTORY -->
+    <div id="content-endpoints" class="tab-content hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Daftar Lengkap Endpoint GuestPro V2</h2>
+        <input type="text" id="endpointSearch" onkeyup="filterEndpoints()" placeholder="Cari endpoint atau kata kunci..." class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 w-64 focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+
+      <div class="space-y-2" id="endpointList">
+        <!-- Item -->
+        <div class="endpoint-item p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-2 py-0.5 text-xs font-mono font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 rounded">GET</span>
+            <span class="text-xs font-mono font-semibold text-slate-900 dark:text-white">/api/v2/reports/jurnal-transaction</span>
+            <span class="text-xs text-slate-500">Accounting &bull; Jurnal Finansial Double-Entry</span>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Header + Detail</span>
+        </div>
+
+        <div class="endpoint-item p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-2 py-0.5 text-xs font-mono font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 rounded">GET</span>
+            <span class="text-xs font-mono font-semibold text-slate-900 dark:text-white">/api/v2/reports/actual-sales</span>
+            <span class="text-xs text-slate-500">Frontdesk &bull; Folio Summary, Room Charge, Tax, Service</span>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Folio Transaksi</span>
+        </div>
+
+        <div class="endpoint-item p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-2 py-0.5 text-xs font-mono font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 rounded">GET</span>
+            <span class="text-xs font-mono font-semibold text-slate-900 dark:text-white">/api/v2/reports/daily-summary</span>
+            <span class="text-xs text-slate-500">Frontdesk &bull; Room Available, Pax, Compliments, Revenue</span>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Statistik Harian</span>
+        </div>
+
+        <div class="endpoint-item p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-2 py-0.5 text-xs font-mono font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 rounded">GET</span>
+            <span class="text-xs font-mono font-semibold text-slate-900 dark:text-white">/api/v2/reports/inhouse-reservations</span>
+            <span class="text-xs text-slate-500">Frontdesk &bull; Tamu Menginap, Room No, Pax, Status</span>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">In-House Pax</span>
+        </div>
+
+        <div class="endpoint-item p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-2 py-0.5 text-xs font-mono font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 rounded">GET</span>
+            <span class="text-xs font-mono font-semibold text-slate-900 dark:text-white">/api/v2/reports/payment</span>
+            <span class="text-xs text-slate-500">Accounting &bull; Rincian Bayar, Metode Bayar, Settlement</span>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Payment</span>
+        </div>
+
+        <div class="endpoint-item p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-2 py-0.5 text-xs font-mono font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 rounded">GET</span>
+            <span class="text-xs font-mono font-semibold text-slate-900 dark:text-white">/api/v2/reports/pos-detail</span>
+            <span class="text-xs text-slate-500">POS &bull; Rincian Item Transaksi Resto/Outlet</span>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">POS Items</span>
+        </div>
+
+        <div class="endpoint-item p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-2 py-0.5 text-xs font-mono font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 rounded">GET</span>
+            <span class="text-xs font-mono font-semibold text-slate-900 dark:text-white">/api/v2/room-availability</span>
+            <span class="text-xs text-slate-500">Property &bull; Ketersediaan Kamar per Room Type</span>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Room Inv</span>
+        </div>
+
+        <div class="endpoint-item p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-2 py-0.5 text-xs font-mono font-bold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 rounded">POST</span>
+            <span class="text-xs font-mono font-semibold text-slate-900 dark:text-white">/api/reservation_general_request</span>
+            <span class="text-xs text-slate-500">Frontdesk &bull; Push/Create/Update Reservasi dari OTA/Eksternal</span>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Push Only</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('border-blue-600', 'text-blue-600', 'dark:text-blue-400');
+        btn.classList.add('border-transparent', 'text-slate-600', 'dark:text-slate-400');
+      });
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+
+      const activeBtn = document.getElementById('tab-' + tab);
+      if (activeBtn) {
+        activeBtn.classList.add('border-blue-600', 'text-blue-600', 'dark:text-blue-400');
+        activeBtn.classList.remove('border-transparent', 'text-slate-600', 'dark:text-slate-400');
+      }
+      const activeContent = document.getElementById('content-' + tab);
+      if (activeContent) {
+        activeContent.classList.remove('hidden');
+      }
+    }
+
+    function filterEndpoints() {
+      const q = document.getElementById('endpointSearch').value.toLowerCase();
+      document.querySelectorAll('.endpoint-item').forEach(el => {
+        const text = el.innerText.toLowerCase();
+        el.style.display = text.includes(q) ? 'flex' : 'none';
+      });
+    }
+
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      const root = document.documentElement;
+      const current = root.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+    });
+  </script>
+</body>
+</html>
