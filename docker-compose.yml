@@ -18,6 +18,9 @@ services:
       - "8072"
     volumes:
       - odoo-data:/var/lib/odoo
+      # odoo:20 declares VOLUME /mnt/extra-addons; compose reuses the old anon volume on recreate,
+      # hiding the COPY'd addons. Bind the freshly cloned repo instead.
+      - ./custom_addons:/mnt/extra-addons:ro
 
   db:
     image: postgres:16
