@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates xml:space="preserve">
     <t t-name="report_pdf_options.ButtonOptions">
-        <Dialog size="'sm'" title="title">
+        <Dialog size="'sm'" title="this.title">
             <div style="text-align:center;">
                 <div class="btn-group" role="group">
                     <button class="btn btn-info" t-on-click="() => this.executePdfAction('print')">
