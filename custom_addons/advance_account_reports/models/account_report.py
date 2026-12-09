@@ -59,6 +59,22 @@ class AccountReport(models.Model):
                     rslt[expression] = {**res, **values.get(None, zero)}
         return rslt
 
+    def _init_options_float_rounding(self, options, previous_options):
+        """ Percentages default to 1 decimal: 0.04% shows as 0.0% and, with blank_if_zero, as blank. Use 2. """
+        if 'percentage' in self.line_ids.expression_ids.mapped('figure_type'):
+            options['float_rounding'] = 2
+
+    def _init_options_consolidation(self, options, previous_options):
+        """ Multi-company 'consolidation' inserts an account_code level above account_id; when that level is
+        expanded, its code filter also applies to the % denominator (e.g. revenue), giving 0 => blank %.
+        Disabled for reports with percentage expressions on grouped lines.
+        ponytail: assumes companies share the CoA (JPP does); if codes diverge per company, accounts just show
+        separately instead of merged by code. Upgrade: compute denominators without the parent group filter.
+        """
+        super()._init_options_consolidation(options, previous_options)
+        if any(line.user_groupby and 'percentage' in line.expression_ids.mapped('figure_type') for line in self.line_ids):
+            options['show_consolidation'] = options['consolidation'] = False
+
     def _aggregation_compute_formula_result(self, col_group_options, expression, current_groupby, date_scope_eval_dict, parsed_terms, sum_children_formula_cache):
         """ Percentage aggregations on a grouped line (e.g. groupby account_id).
 
