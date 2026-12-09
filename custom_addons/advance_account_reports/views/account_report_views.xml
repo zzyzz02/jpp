@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account_report_expression_form_inherit" model="ir.ui.view">
+        <field name="name">account.report.expression.form.domain.widget</field>
+        <field name="model">account.report.expression</field>
+        <field name="inherit_id" ref="account_reports.account_report_expression_form"/>
+        <field name="arch" type="xml">
+            <field name="formula" position="attributes">
+                <attribute name="invisible">engine in ('reference', 'domain')</attribute>
+            </field>
+            <field name="formula" position="after">
+                <field name="formula" widget="domain" options="{'model': 'account.move.line', 'in_dialog': True}"
+                       invisible="engine != 'domain'"/>
+            </field>
+        </field>
+    </record>
+</odoo>
