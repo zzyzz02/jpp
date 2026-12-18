@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_invoice_document" inherit_id="account.report_invoice_document">
+        <xpath expr="//p[@name='payment_communication']/.." position="after">
+            <div class="mb-3" name="vendor_bank_account"
+                 t-if="o.move_type in ('in_invoice', 'in_refund') and o.partner_bank_id">
+                <p>
+                    Vendor Bank Account:
+                    <span class="fw-bold" t-field="o.partner_bank_id.account_number"/>
+                    <t t-if="o.partner_bank_id.bank_name"> - <span t-field="o.partner_bank_id.bank_name"/></t>
+                    <t t-if="o.partner_bank_id.holder_name"><br/>Account Holder: <span t-field="o.partner_bank_id.holder_name"/></t>
+                </p>
+            </div>
+        </xpath>
+    </template>
+</odoo>
